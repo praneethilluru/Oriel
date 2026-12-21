@@ -26,13 +26,13 @@ enum class AppPhase {
 };
 
 struct TableSelection {
-  const ArdiaEngineApi* table = nullptr;
+  const OrielEngineApi* table = nullptr;
   std::string refusal;
 };
 
 TableSelection SelectEngineApiTable(uint32_t app_abi_version,
-                                    const ArdiaEngineApi* v1_table,
-                                    const ArdiaEngineApi* v2_table);
+                                    const OrielEngineApi* v1_table,
+                                    const OrielEngineApi* v2_table);
 
 class AppLifecycle {
  public:
@@ -73,14 +73,14 @@ class AppLifecycle {
   int inline_call_depth_ = 0;
 };
 
-bool ValidFdWatchArgs(int32_t fd, uint32_t interest, ArdiaEngineFdReady ready);
+bool ValidFdWatchArgs(int32_t fd, uint32_t interest, OrielEngineFdReady ready);
 
 uint32_t ReadyBitsFromPollEvents(uint32_t interest,
                                  bool readable,
                                  bool writable,
                                  bool hup_or_error);
 
-int32_t ValidateWindowSurface(const ArdiaEngineWindowSurface* surface,
+int32_t ValidateWindowSurface(const OrielEngineWindowSurface* surface,
                               uint32_t active_display_kind,
                               const void* expected_native_display);
 
@@ -138,7 +138,7 @@ std::optional<FrameRect> ScaleFrameRect(double x,
 
 class QuestionExchange {
  public:
-  std::optional<std::string> Ask(ArdiaEngineAsk handler,
+  std::optional<std::string> Ask(OrielEngineAsk handler,
                                  void* context,
                                  std::string_view question_json);
 
@@ -150,7 +150,7 @@ class QuestionExchange {
   struct ActiveRegistry;
 
   static ActiveRegistry& Registry();
-  static void ARDIA_CALL OnAnswer(void* context, const char* json);
+  static void ORIEL_CALL OnAnswer(void* context, const char* json);
 };
 
 std::string FormatDecimalUint64(uint64_t value);

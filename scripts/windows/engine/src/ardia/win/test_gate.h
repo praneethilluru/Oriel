@@ -7,7 +7,7 @@
 namespace ardia_win {
 
 inline constexpr char kTestInstanceSwitch[] = "ardia-test-instance";
-inline constexpr wchar_t kTestBuildMarker[] = L"Ardia.test-build";
+inline constexpr wchar_t kTestBuildMarker[] = L"Oriel.test-build";
 
 std::wstring TestGateRefusal(const std::wstring& data_dir,
                              const std::wstring& chromium_user_data_dir);

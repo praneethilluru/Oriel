@@ -4,7 +4,7 @@ mod launch;
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use ardia_engine::engine_api::ArdiaEngineApi;
+use ardia_engine::engine_api::OrielEngineApi;
 
 use launch::{check_profile_folder, launch_args};
 
@@ -14,7 +14,7 @@ mod backend;
 
 pub(crate) use backend::remember_wide_failure;
 #[cfg(windows)]
-pub use backend::{ArdiaAppPreTranslateMessage, ArdiaAppStartFailure};
+pub use backend::{OrielAppPreTranslateMessage, OrielAppStartFailure};
 
 type Engine = ardia_engine::desktop::DesktopEngine<ardia_engine::desktop::ApiTransport>;
 
@@ -28,10 +28,10 @@ thread_local! {
 }
 
 #[allow(clippy::arc_with_non_send_sync)]
-pub(crate) unsafe fn start(api: *const ArdiaEngineApi) -> anyhow::Result<()> {
+pub(crate) unsafe fn start(api: *const OrielEngineApi) -> anyhow::Result<()> {
     ardia_app::telemetry_events::mark_main_entry();
     ardia_app::logging::init();
-    let table = unsafe { ArdiaEngineApi::read(api) }?;
+    let table = unsafe { OrielEngineApi::read(api) }?;
     let (app, host) = backend::attach(&table)?;
     let engine = Arc::new(unsafe { backend::from_api(api) }?);
     RUNNING.with_borrow_mut(|slot| {

@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use ardia_engine::engine_api::ArdiaEngineApi;
+use ardia_engine::engine_api::OrielEngineApi;
 pub(super) use ardia_engine::linux::from_api;
 
 #[path = "host_loop.rs"]
@@ -10,7 +10,7 @@ pub(super) type Host = Rc<host_loop::TableLoop>;
 
 pub(crate) fn remember_wide_failure(_: &str) {}
 
-pub(super) fn attach(table: &ArdiaEngineApi) -> anyhow::Result<(gpui::Application, Host)> {
+pub(super) fn attach(table: &OrielEngineApi) -> anyhow::Result<(gpui::Application, Host)> {
     let host = host_loop::TableLoop::from_table(table)?;
     let native_wayland = gpui_platform::HostLoop::wayland_display(&*host).is_some();
     if native_wayland {

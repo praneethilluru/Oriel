@@ -6,7 +6,7 @@ use ardia_engine::engine_api::*;
 
 use super::note;
 
-pub(super) const SURFACE_KIND: u32 = ARDIA_ENGINE_SURFACE_X11;
+pub(super) const SURFACE_KIND: u32 = ORIEL_ENGINE_SURFACE_X11;
 pub(super) const WATCH_FD: Option<WatchFdFn> = Some(watch_fd);
 pub(super) const UNWATCH_FD: Option<UnwatchFdFn> = Some(unwatch_fd);
 pub(super) const DISPLAY: Option<DisplayFn> = Some(display);
@@ -35,9 +35,9 @@ unsafe extern "C" fn unwatch_fd(watch: u64) {
     WATCHES.lock().unwrap().retain(|(id, ..)| *id != watch);
 }
 
-unsafe extern "C" fn display() -> *const ArdiaEngineDisplay {
+unsafe extern "C" fn display() -> *const OrielEngineDisplay {
     use std::sync::OnceLock;
-    struct Shared(ArdiaEngineDisplay);
+    struct Shared(OrielEngineDisplay);
     unsafe impl Send for Shared {}
     unsafe impl Sync for Shared {}
     static DISPLAY: OnceLock<Shared> = OnceLock::new();
@@ -47,8 +47,8 @@ unsafe extern "C" fn display() -> *const ArdiaEngineDisplay {
     });
     &DISPLAY
         .get_or_init(|| {
-            Shared(ArdiaEngineDisplay {
-                size: std::mem::size_of::<ArdiaEngineDisplay>() as u32,
+            Shared(OrielEngineDisplay {
+                size: std::mem::size_of::<OrielEngineDisplay>() as u32,
                 kind: SURFACE_KIND,
                 name: name.as_ptr(),
                 native_display: std::ptr::null_mut(),
@@ -66,7 +66,7 @@ pub(super) fn assert_no_watches() {
 
 pub(super) fn check_pre_translate(library: &libloading::Library) {
     assert!(
-        unsafe { library.get::<ArdiaAppPreTranslateMessageFn>(b"ArdiaAppPreTranslateMessage\0") }
+        unsafe { library.get::<OrielAppPreTranslateMessageFn>(b"OrielAppPreTranslateMessage\0") }
             .is_err(),
         "pre-translate is a Windows export"
     );
@@ -78,7 +78,7 @@ pub(super) fn pump_events() {
         .iter()
         .map(|(_, fd, interest, ..)| libc::pollfd {
             fd: *fd,
-            events: if interest & ARDIA_ENGINE_FD_WRITABLE != 0 {
+            events: if interest & ORIEL_ENGINE_FD_WRITABLE != 0 {
                 libc::POLLIN | libc::POLLOUT
             } else {
                 libc::POLLIN
@@ -95,10 +95,10 @@ pub(super) fn pump_events() {
         if pollfd.revents != 0 && live {
             let mut conditions = 0;
             if pollfd.revents & libc::POLLIN != 0 {
-                conditions |= ARDIA_ENGINE_FD_READABLE;
+                conditions |= ORIEL_ENGINE_FD_READABLE;
             }
             if pollfd.revents & libc::POLLOUT != 0 {
-                conditions |= ARDIA_ENGINE_FD_WRITABLE;
+                conditions |= ORIEL_ENGINE_FD_WRITABLE;
             }
             unsafe { callback(context as *mut c_void, fd, conditions) };
         }

@@ -14,9 +14,9 @@ namespace ardia_win {
 using Reply = base::OnceCallback<void(base::DictValue)>;
 using ValueReply = base::OnceCallback<void(base::Value)>;
 
-const ArdiaEngineApi* EngineApi();
+const OrielEngineApi* EngineApi();
 
-const ArdiaEngineApi* EngineApiV1();
+const OrielEngineApi* EngineApiV1();
 
 void BeginApiStart();
 

@@ -3,18 +3,18 @@ use std::time::Duration;
 
 use ardia_engine::engine_api::*;
 
-pub(super) const SURFACE_KIND: u32 = ARDIA_ENGINE_SURFACE_WIN32;
+pub(super) const SURFACE_KIND: u32 = ORIEL_ENGINE_SURFACE_WIN32;
 pub(super) const WATCH_FD: Option<WatchFdFn> = None;
 pub(super) const UNWATCH_FD: Option<UnwatchFdFn> = None;
 pub(super) const DISPLAY: Option<DisplayFn> = None;
 
 thread_local! {
-    static PRE_TRANSLATE: RefCell<Option<ArdiaAppPreTranslateMessageFn>> = const { RefCell::new(None) };
+    static PRE_TRANSLATE: RefCell<Option<OrielAppPreTranslateMessageFn>> = const { RefCell::new(None) };
 }
 
 pub(super) fn check_pre_translate(library: &libloading::Library) {
-    let pre: ArdiaAppPreTranslateMessageFn =
-        *unsafe { library.get(b"ArdiaAppPreTranslateMessage\0") }.unwrap();
+    let pre: OrielAppPreTranslateMessageFn =
+        *unsafe { library.get(b"OrielAppPreTranslateMessage\0") }.unwrap();
     assert_eq!(
         unsafe { pre(std::ptr::null()) },
         0,

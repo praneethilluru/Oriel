@@ -19,35 +19,35 @@ namespace {
 
 using namespace ardiacore::linux_app;
 
-void ARDIA_CALL DummyFdReady(void*, int32_t, uint32_t) {}
+void ORIEL_CALL DummyFdReady(void*, int32_t, uint32_t) {}
 
 void TestAbiLayoutAndSelection() {
-  static_assert(ARDIA_ENGINE_API_VERSION == 2);
-  static_assert(ARDIA_ENGINE_API_MIN_VERSION == 1);
-  static_assert(ARDIA_ENGINE_API_V1_SIZE == 40);
-  static_assert(ARDIA_APP_ABI_VERSION == 2);
-  static_assert(sizeof(ArdiaEngineApi) == 104);
-  static_assert(offsetof(ArdiaEngineApi, setEventSink) == 8);
-  static_assert(offsetof(ArdiaEngineApi, postTask) == 40);
-  static_assert(offsetof(ArdiaEngineApi, watchFd) == 48);
-  static_assert(offsetof(ArdiaEngineApi, unwatchFd) == 56);
-  static_assert(offsetof(ArdiaEngineApi, display) == 64);
-  static_assert(offsetof(ArdiaEngineApi, attachWindow) == 72);
-  static_assert(offsetof(ArdiaEngineApi, detachWindow) == 80);
-  static_assert(offsetof(ArdiaEngineApi, setQuestionHandler) == 88);
-  static_assert(offsetof(ArdiaEngineApi, setDisplayDispatch) == 96);
-  static_assert(sizeof(ArdiaEngineDisplay) == 24);
-  static_assert(sizeof(ArdiaEngineWindowSurface) == 48);
-  static_assert(offsetof(ArdiaEngineWindowSurface, nativeShellSurface) ==
-                ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE);
-  static_assert(offsetof(ArdiaEngineWindowSurface, nativeToplevel) == 40);
+  static_assert(ORIEL_ENGINE_API_VERSION == 2);
+  static_assert(ORIEL_ENGINE_API_MIN_VERSION == 1);
+  static_assert(ORIEL_ENGINE_API_V1_SIZE == 40);
+  static_assert(ORIEL_APP_ABI_VERSION == 2);
+  static_assert(sizeof(OrielEngineApi) == 104);
+  static_assert(offsetof(OrielEngineApi, setEventSink) == 8);
+  static_assert(offsetof(OrielEngineApi, postTask) == 40);
+  static_assert(offsetof(OrielEngineApi, watchFd) == 48);
+  static_assert(offsetof(OrielEngineApi, unwatchFd) == 56);
+  static_assert(offsetof(OrielEngineApi, display) == 64);
+  static_assert(offsetof(OrielEngineApi, attachWindow) == 72);
+  static_assert(offsetof(OrielEngineApi, detachWindow) == 80);
+  static_assert(offsetof(OrielEngineApi, setQuestionHandler) == 88);
+  static_assert(offsetof(OrielEngineApi, setDisplayDispatch) == 96);
+  static_assert(sizeof(OrielEngineDisplay) == 24);
+  static_assert(sizeof(OrielEngineWindowSurface) == 48);
+  static_assert(offsetof(OrielEngineWindowSurface, nativeShellSurface) ==
+                ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE);
+  static_assert(offsetof(OrielEngineWindowSurface, nativeToplevel) == 40);
 
-  ArdiaEngineApi v1 = {};
+  OrielEngineApi v1 = {};
   v1.version = 1;
-  v1.size = ARDIA_ENGINE_API_V1_SIZE;
-  ArdiaEngineApi v2 = {};
-  v2.version = ARDIA_ENGINE_API_VERSION;
-  v2.size = sizeof(ArdiaEngineApi);
+  v1.size = ORIEL_ENGINE_API_V1_SIZE;
+  OrielEngineApi v2 = {};
+  v2.version = ORIEL_ENGINE_API_VERSION;
+  v2.size = sizeof(OrielEngineApi);
 
   TableSelection zero = SelectEngineApiTable(0, &v1, &v2);
   assert(zero.table == nullptr);
@@ -71,7 +71,7 @@ void TestLifecycleAndAdmissionGate() {
   assert(lifecycle.phase() == AppPhase::kIdle);
   assert(!lifecycle.CanDeliverCallback());
   assert(!lifecycle.CanDeliverReply(true));
-  assert(lifecycle.TryAdmitTask([] { return true; }) == ARDIA_ENGINE_ERROR_STOPPING);
+  assert(lifecycle.TryAdmitTask([] { return true; }) == ORIEL_ENGINE_ERROR_STOPPING);
 
   lifecycle.BeginStart(std::this_thread::get_id());
   assert(lifecycle.phase() == AppPhase::kStarting);
@@ -84,7 +84,7 @@ void TestLifecycleAndAdmissionGate() {
   assert(lifecycle.TryAdmitTask([&] {
     ran = true;
     return true;
-  }) == ARDIA_ENGINE_OK);
+  }) == ORIEL_ENGINE_OK);
   assert(ran);
 
   lifecycle.FinishStart(true);
@@ -96,10 +96,10 @@ void TestLifecycleAndAdmissionGate() {
     assert(!lifecycle.OnUiThread());
     for (int i = 0; i < 200; ++i) {
       int32_t rc = lifecycle.TryAdmitTask([] { return true; });
-      if (rc == ARDIA_ENGINE_OK) {
+      if (rc == ORIEL_ENGINE_OK) {
         ++admitted;
       } else {
-        assert(rc == ARDIA_ENGINE_ERROR_STOPPING);
+        assert(rc == ORIEL_ENGINE_ERROR_STOPPING);
         ++refused;
       }
     }
@@ -120,7 +120,7 @@ void TestLifecycleAndAdmissionGate() {
 
   worker.join();
   assert(admitted.load() + refused.load() == 200);
-  assert(lifecycle.TryAdmitTask([] { return true; }) == ARDIA_ENGINE_ERROR_STOPPING);
+  assert(lifecycle.TryAdmitTask([] { return true; }) == ORIEL_ENGINE_ERROR_STOPPING);
 
   lifecycle.FinishStop();
   assert(lifecycle.phase() == AppPhase::kStopped);
@@ -135,96 +135,96 @@ void TestLifecycleAndAdmissionGate() {
 }
 
 void TestFdWatchHelpers() {
-  assert(!ValidFdWatchArgs(-1, ARDIA_ENGINE_FD_READABLE, &DummyFdReady));
+  assert(!ValidFdWatchArgs(-1, ORIEL_ENGINE_FD_READABLE, &DummyFdReady));
   assert(!ValidFdWatchArgs(3, 0, &DummyFdReady));
   assert(!ValidFdWatchArgs(3, 0x4u, &DummyFdReady));
-  assert(!ValidFdWatchArgs(3, ARDIA_ENGINE_FD_READABLE | 0x8u, &DummyFdReady));
-  assert(!ValidFdWatchArgs(3, ARDIA_ENGINE_FD_READABLE, nullptr));
-  assert(ValidFdWatchArgs(0, ARDIA_ENGINE_FD_READABLE, &DummyFdReady));
-  assert(ValidFdWatchArgs(5, ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE,
+  assert(!ValidFdWatchArgs(3, ORIEL_ENGINE_FD_READABLE | 0x8u, &DummyFdReady));
+  assert(!ValidFdWatchArgs(3, ORIEL_ENGINE_FD_READABLE, nullptr));
+  assert(ValidFdWatchArgs(0, ORIEL_ENGINE_FD_READABLE, &DummyFdReady));
+  assert(ValidFdWatchArgs(5, ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE,
                           &DummyFdReady));
 
-  assert(ReadyBitsFromPollEvents(ARDIA_ENGINE_FD_READABLE, true, false, false) ==
-         ARDIA_ENGINE_FD_READABLE);
-  assert(ReadyBitsFromPollEvents(ARDIA_ENGINE_FD_READABLE, false, true, false) == 0u);
-  assert(ReadyBitsFromPollEvents(ARDIA_ENGINE_FD_WRITABLE, false, true, false) ==
-         ARDIA_ENGINE_FD_WRITABLE);
-  assert(ReadyBitsFromPollEvents(ARDIA_ENGINE_FD_READABLE, false, false, true) ==
-         ARDIA_ENGINE_FD_READABLE);
-  assert(ReadyBitsFromPollEvents(ARDIA_ENGINE_FD_WRITABLE, false, false, true) ==
-         (ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE));
+  assert(ReadyBitsFromPollEvents(ORIEL_ENGINE_FD_READABLE, true, false, false) ==
+         ORIEL_ENGINE_FD_READABLE);
+  assert(ReadyBitsFromPollEvents(ORIEL_ENGINE_FD_READABLE, false, true, false) == 0u);
+  assert(ReadyBitsFromPollEvents(ORIEL_ENGINE_FD_WRITABLE, false, true, false) ==
+         ORIEL_ENGINE_FD_WRITABLE);
+  assert(ReadyBitsFromPollEvents(ORIEL_ENGINE_FD_READABLE, false, false, true) ==
+         ORIEL_ENGINE_FD_READABLE);
+  assert(ReadyBitsFromPollEvents(ORIEL_ENGINE_FD_WRITABLE, false, false, true) ==
+         (ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE));
   assert(ReadyBitsFromPollEvents(
-             ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE, false, false,
-             true) == (ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE));
+             ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE, false, false,
+             true) == (ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE));
   assert(ReadyBitsFromPollEvents(
-             ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE, true, true,
-             false) == (ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE));
+             ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE, true, true,
+             false) == (ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE));
 }
 
 void TestWindowSurfaceAndAttachedWindows() {
-  assert(ValidateWindowSurface(nullptr, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(nullptr, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
 
-  ArdiaEngineWindowSurface surface = {};
-  surface.size = sizeof(ArdiaEngineWindowSurface);
-  surface.kind = ARDIA_ENGINE_SURFACE_X11;
+  OrielEngineWindowSurface surface = {};
+  surface.size = sizeof(OrielEngineWindowSurface);
+  surface.kind = ORIEL_ENGINE_SURFACE_X11;
   surface.windowHandle = 0;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
 
   surface.windowHandle = 0x100000000ull;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
 
   surface.windowHandle = 0x02400001u;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_OK);
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND, nullptr) ==
-         ARDIA_ENGINE_ERROR_UNSUPPORTED);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_OK);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND, nullptr) ==
+         ORIEL_ENGINE_ERROR_UNSUPPORTED);
 
   surface.size = 8;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
 
-  surface.size = sizeof(ArdiaEngineWindowSurface);
-  surface.kind = ARDIA_ENGINE_SURFACE_WIN32;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_UNSUPPORTED);
+  surface.size = sizeof(OrielEngineWindowSurface);
+  surface.kind = ORIEL_ENGINE_SURFACE_WIN32;
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_UNSUPPORTED);
 
   int fake_display = 1;
   int other_display = 2;
-  surface.kind = ARDIA_ENGINE_SURFACE_WAYLAND;
+  surface.kind = ORIEL_ENGINE_SURFACE_WAYLAND;
   surface.nativeDisplay = &other_display;
   surface.nativeSurface = &fake_display;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
   surface.nativeDisplay = &fake_display;
   surface.windowHandle = reinterpret_cast<uintptr_t>(surface.nativeSurface);
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
   int fake_shell = 3;
   surface.nativeShellSurface = &fake_shell;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_OK);
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               nullptr) == ARDIA_ENGINE_ERROR_UNSUPPORTED);
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11,
-                               &fake_display) == ARDIA_ENGINE_ERROR_UNSUPPORTED);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_OK);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               nullptr) == ORIEL_ENGINE_ERROR_UNSUPPORTED);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11,
+                               &fake_display) == ORIEL_ENGINE_ERROR_UNSUPPORTED);
   surface.windowHandle = 0x02400001u;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
   surface.windowHandle = reinterpret_cast<uintptr_t>(surface.nativeSurface);
-  surface.size = ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
-  surface.size = sizeof(ArdiaEngineWindowSurface);
+  surface.size = ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE;
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
+  surface.size = sizeof(OrielEngineWindowSurface);
   surface.nativeSurface = reinterpret_cast<void*>(kFirstHiddenParent);
   surface.windowHandle = kFirstHiddenParent;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_WAYLAND,
-                               &fake_display) == ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
-  surface.kind = ARDIA_ENGINE_SURFACE_X11;
-  assert(ValidateWindowSurface(&surface, ARDIA_ENGINE_SURFACE_X11, nullptr) ==
-         ARDIA_ENGINE_ERROR_BAD_ARGUMENT);
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_WAYLAND,
+                               &fake_display) == ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
+  surface.kind = ORIEL_ENGINE_SURFACE_X11;
+  assert(ValidateWindowSurface(&surface, ORIEL_ENGINE_SURFACE_X11, nullptr) ==
+         ORIEL_ENGINE_ERROR_BAD_ARGUMENT);
 
   AttachedWindows attached;
   assert(attached.Count() == 0);
@@ -359,25 +359,25 @@ void TestLaunchPolicyAndGeometry() {
   assert(!ParseDecimalUint64("-1"));
 }
 
-void ARDIA_CALL AnsweringHandler(void*,
+void ORIEL_CALL AnsweringHandler(void*,
                                  const char* question,
-                                 ArdiaEngineReply answer,
+                                 OrielEngineReply answer,
                                  void* ctx) {
   assert(std::string(question) == "{\"question\":\"holdsTerminate\"}");
   answer(ctx, "true");
   answer(ctx, "false");
 }
 
-void ARDIA_CALL SilentHandler(void*, const char*, ArdiaEngineReply, void*) {}
+void ORIEL_CALL SilentHandler(void*, const char*, OrielEngineReply, void*) {}
 
 struct CapturedAnswer {
-  ArdiaEngineReply answer = nullptr;
+  OrielEngineReply answer = nullptr;
   void* ctx = nullptr;
 };
 
-void ARDIA_CALL CapturingHandler(void* state,
+void ORIEL_CALL CapturingHandler(void* state,
                                  const char*,
-                                 ArdiaEngineReply answer,
+                                 OrielEngineReply answer,
                                  void* ctx) {
   auto* captured = static_cast<CapturedAnswer*>(state);
   captured->answer = answer;
@@ -409,30 +409,30 @@ void TestQuestionExchange() {
 void TestDlopenPlugin(const char* plugin_path) {
   void* handle = dlopen(plugin_path, RTLD_NOW | RTLD_LOCAL);
   assert(handle != nullptr);
-  auto abi = reinterpret_cast<ArdiaAppAbiVersionFunction>(
-      dlsym(handle, ARDIA_APP_ABI_VERSION_SYMBOL));
-  auto start = reinterpret_cast<ArdiaAppStartFunction>(
-      dlsym(handle, ARDIA_APP_START_SYMBOL));
-  auto stop = reinterpret_cast<ArdiaAppStopFunction>(
-      dlsym(handle, ARDIA_APP_STOP_SYMBOL));
-  auto failure = reinterpret_cast<ArdiaAppStartFailureTextFunction>(
-      dlsym(handle, ARDIA_APP_START_FAILURE_TEXT_SYMBOL));
+  auto abi = reinterpret_cast<OrielAppAbiVersionFunction>(
+      dlsym(handle, ORIEL_APP_ABI_VERSION_SYMBOL));
+  auto start = reinterpret_cast<OrielAppStartFunction>(
+      dlsym(handle, ORIEL_APP_START_SYMBOL));
+  auto stop = reinterpret_cast<OrielAppStopFunction>(
+      dlsym(handle, ORIEL_APP_STOP_SYMBOL));
+  auto failure = reinterpret_cast<OrielAppStartFailureTextFunction>(
+      dlsym(handle, ORIEL_APP_START_FAILURE_TEXT_SYMBOL));
   assert(abi != nullptr);
   assert(start != nullptr);
   assert(stop != nullptr);
   assert(failure != nullptr);
-  assert(abi() == ARDIA_APP_ABI_VERSION);
+  assert(abi() == ORIEL_APP_ABI_VERSION);
 
-  ArdiaEngineApi bad = {};
+  OrielEngineApi bad = {};
   bad.version = 1;
-  bad.size = ARDIA_ENGINE_API_V1_SIZE;
-  assert(start(&bad) != ARDIA_APP_START_OK);
+  bad.size = ORIEL_ENGINE_API_V1_SIZE;
+  assert(start(&bad) != ORIEL_APP_START_OK);
   assert(std::string(failure()) == "v2 required");
 
-  ArdiaEngineApi good = {};
-  good.version = ARDIA_ENGINE_API_VERSION;
-  good.size = sizeof(ArdiaEngineApi);
-  assert(start(&good) == ARDIA_APP_START_OK);
+  OrielEngineApi good = {};
+  good.version = ORIEL_ENGINE_API_VERSION;
+  good.size = sizeof(OrielEngineApi);
+  assert(start(&good) == ORIEL_APP_START_OK);
   stop();
 }
 

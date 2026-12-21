@@ -50,7 +50,7 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 
 $BuiltDll = Join-Path $RepoRoot "target\$Target\release\ardia_app_host.dll"
 if (Test-Path $BuiltDll) {
-    Copy-Item -Force $BuiltDll (Join-Path $Stage "ArdiaApp.dll")
+    Copy-Item -Force $BuiltDll (Join-Path $Stage "OrielApp.dll")
 }
 Copy-Item -Force $IconPath (Join-Path $Stage "oriel.ico")
 

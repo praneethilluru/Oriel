@@ -80,8 +80,8 @@ namespace {
 
 struct App {
   HMODULE module = nullptr;
-  ArdiaAppPreTranslateFunction pre_translate = nullptr;
-  ArdiaAppStopFunction stop = nullptr;
+  OrielAppPreTranslateFunction pre_translate = nullptr;
+  OrielAppStopFunction stop = nullptr;
   bool started = false;
 };
 
@@ -530,15 +530,15 @@ void FailStart(const std::wstring& reason) {
 
 std::wstring AppRefusal(HMODULE module, int result) {
   std::wstring reason;
-  if (auto failure = reinterpret_cast<ArdiaAppStartFailureFunction>(
-          ::GetProcAddress(module, ARDIA_APP_START_FAILURE_SYMBOL))) {
+  if (auto failure = reinterpret_cast<OrielAppStartFailureFunction>(
+          ::GetProcAddress(module, ORIEL_APP_START_FAILURE_SYMBOL))) {
     const wchar_t* text = failure();
     if (text && *text) {
       reason = text;
     }
-  } else if (auto narrow = reinterpret_cast<ArdiaAppStartFailureTextFunction>(
+  } else if (auto narrow = reinterpret_cast<OrielAppStartFailureTextFunction>(
                  ::GetProcAddress(module,
-                                  ARDIA_APP_START_FAILURE_TEXT_SYMBOL))) {
+                                  ORIEL_APP_START_FAILURE_TEXT_SYMBOL))) {
     const char* utf8 = narrow();
     if (utf8 && *utf8) {
       reason = base::UTF8ToWide(utf8);
@@ -593,20 +593,20 @@ bool StartApp() {
                         std::to_wstring(error) + L").");
     return false;
   }
-  auto start = reinterpret_cast<ArdiaAppStartFunction>(
-      ::GetProcAddress(app.module, ARDIA_APP_START_SYMBOL));
-  auto abi_version = reinterpret_cast<ArdiaAppAbiVersionFunction>(
-      ::GetProcAddress(app.module, ARDIA_APP_ABI_VERSION_SYMBOL));
-  app.pre_translate = reinterpret_cast<ArdiaAppPreTranslateFunction>(
-      ::GetProcAddress(app.module, ARDIA_APP_PRE_TRANSLATE_MESSAGE_SYMBOL));
-  app.stop = reinterpret_cast<ArdiaAppStopFunction>(
-      ::GetProcAddress(app.module, ARDIA_APP_STOP_SYMBOL));
+  auto start = reinterpret_cast<OrielAppStartFunction>(
+      ::GetProcAddress(app.module, ORIEL_APP_START_SYMBOL));
+  auto abi_version = reinterpret_cast<OrielAppAbiVersionFunction>(
+      ::GetProcAddress(app.module, ORIEL_APP_ABI_VERSION_SYMBOL));
+  app.pre_translate = reinterpret_cast<OrielAppPreTranslateFunction>(
+      ::GetProcAddress(app.module, ORIEL_APP_PRE_TRANSLATE_MESSAGE_SYMBOL));
+  app.stop = reinterpret_cast<OrielAppStopFunction>(
+      ::GetProcAddress(app.module, ORIEL_APP_STOP_SYMBOL));
   if (!start) {
     FailStart(L"Ardia's app library doesn't match its engine.");
     return false;
   }
   const uint32_t app_abi = abi_version ? abi_version() : 1u;
-  if (app_abi < ARDIA_ENGINE_API_MIN_VERSION) {
+  if (app_abi < ORIEL_ENGINE_API_MIN_VERSION) {
     FailStart(L"Ardia's app library doesn't match its engine.");
     return false;
   }
@@ -616,7 +616,7 @@ bool StartApp() {
   }
   BeginApiStart();
   const int32_t result = start(app_abi == 1u ? EngineApiV1() : EngineApi());
-  if (result != ARDIA_APP_START_OK) {
+  if (result != ORIEL_APP_START_OK) {
     FinishApiStart(false);
     FailStart(AppRefusal(app.module, result));
     return false;

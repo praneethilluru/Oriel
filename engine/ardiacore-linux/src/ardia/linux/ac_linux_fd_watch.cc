@@ -33,7 +33,7 @@ struct FdWatchSource {
   GPollFD poll_fd;
   int32_t fd;
   uint32_t interest;
-  ArdiaEngineFdReady ready;
+  OrielEngineFdReady ready;
   void* context;
   bool active;
 };
@@ -64,7 +64,7 @@ gboolean DispatchFdSource(GSource* base_source, GSourceFunc, gpointer) {
       source->interest, (revents & G_IO_IN) != 0, (revents & G_IO_OUT) != 0,
       (revents & (G_IO_HUP | G_IO_ERR | G_IO_NVAL)) != 0);
   if (ready_bits != 0) {
-    ArdiaEngineFdReady callback = source->ready;
+    OrielEngineFdReady callback = source->ready;
     void* context = source->context;
     const int32_t fd = source->fd;
     CallIntoApp(callback, context, fd, ready_bits);
@@ -117,7 +117,7 @@ LinuxFdWatchRegistry::~LinuxFdWatchRegistry() {
 
 uint64_t LinuxFdWatchRegistry::Watch(int32_t fd,
                                      uint32_t interest,
-                                     ArdiaEngineFdReady ready,
+                                     OrielEngineFdReady ready,
                                      void* context) {
   if (!ValidFdWatchArgs(fd, interest, ready)) {
     return 0;
@@ -136,8 +136,8 @@ uint64_t LinuxFdWatchRegistry::Watch(int32_t fd,
   }
   raw_source->poll_fd.fd = fd;
   raw_source->poll_fd.events =
-      static_cast<gushort>(((interest & ARDIA_ENGINE_FD_READABLE) ? G_IO_IN : 0) |
-                           ((interest & ARDIA_ENGINE_FD_WRITABLE) ? G_IO_OUT : 0));
+      static_cast<gushort>(((interest & ORIEL_ENGINE_FD_READABLE) ? G_IO_IN : 0) |
+                           ((interest & ORIEL_ENGINE_FD_WRITABLE) ? G_IO_OUT : 0));
   raw_source->poll_fd.revents = 0;
   raw_source->fd = fd;
   raw_source->interest = interest;
@@ -181,7 +181,7 @@ size_t LinuxFdWatchRegistry::Count() const {
 #else
 
 struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
-  Entry(int32_t fd, uint32_t interest, ArdiaEngineFdReady ready, void* context)
+  Entry(int32_t fd, uint32_t interest, OrielEngineFdReady ready, void* context)
       : controller(FROM_HERE),
         fd(fd),
         interest(interest),
@@ -198,8 +198,8 @@ struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
     struct pollfd pfd = {};
     pfd.fd = ready_fd;
     pfd.events = static_cast<short>(
-        ((interest & ARDIA_ENGINE_FD_READABLE) ? POLLIN : 0) |
-        ((interest & ARDIA_ENGINE_FD_WRITABLE) ? POLLOUT : 0));
+        ((interest & ORIEL_ENGINE_FD_READABLE) ? POLLIN : 0) |
+        ((interest & ORIEL_ENGINE_FD_WRITABLE) ? POLLOUT : 0));
     int polled = -1;
     do {
       polled = ::poll(&pfd, 1, 0);
@@ -223,8 +223,8 @@ struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
       suppress_immediate_read_ = false;
       return;
     }
-    const uint32_t bits = PollReadyBits(ready_fd, ARDIA_ENGINE_FD_READABLE);
-    ArdiaEngineFdReady callback = ready;
+    const uint32_t bits = PollReadyBits(ready_fd, ORIEL_ENGINE_FD_READABLE);
+    OrielEngineFdReady callback = ready;
     void* ctx = context;
     CallIntoApp(callback, ctx, ready_fd, bits);
   }
@@ -233,9 +233,9 @@ struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
     if (!ready) {
       return;
     }
-    const uint32_t bits = PollReadyBits(ready_fd, ARDIA_ENGINE_FD_WRITABLE);
-    if ((interest & ARDIA_ENGINE_FD_READABLE) != 0 &&
-        (bits & ARDIA_ENGINE_FD_READABLE) != 0) {
+    const uint32_t bits = PollReadyBits(ready_fd, ORIEL_ENGINE_FD_WRITABLE);
+    if ((interest & ORIEL_ENGINE_FD_READABLE) != 0 &&
+        (bits & ORIEL_ENGINE_FD_READABLE) != 0) {
       suppress_immediate_read_ = true;
       if (base::SingleThreadTaskRunner::HasCurrentDefault()) {
         base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
@@ -243,7 +243,7 @@ struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
                                       weak_factory_.GetWeakPtr()));
       }
     }
-    ArdiaEngineFdReady callback = ready;
+    OrielEngineFdReady callback = ready;
     void* ctx = context;
     CallIntoApp(callback, ctx, ready_fd, bits);
   }
@@ -251,7 +251,7 @@ struct LinuxFdWatchRegistry::Entry : public base::MessagePumpForUI::FdWatcher {
   base::MessagePumpForUI::FdWatchController controller;
   int32_t fd;
   uint32_t interest;
-  ArdiaEngineFdReady ready;
+  OrielEngineFdReady ready;
   void* context;
   bool suppress_immediate_read_ = false;
   base::WeakPtrFactory<Entry> weak_factory_{this};
@@ -265,16 +265,16 @@ LinuxFdWatchRegistry::~LinuxFdWatchRegistry() {
 
 uint64_t LinuxFdWatchRegistry::Watch(int32_t fd,
                                      uint32_t interest,
-                                     ArdiaEngineFdReady ready,
+                                     OrielEngineFdReady ready,
                                      void* context) {
   if (!ValidFdWatchArgs(fd, interest, ready) || !base::CurrentUIThread::IsSet()) {
     return 0;
   }
   base::MessagePumpForUI::Mode mode = base::MessagePumpForUI::WATCH_READ;
-  if ((interest & ARDIA_ENGINE_FD_READABLE) &&
-      (interest & ARDIA_ENGINE_FD_WRITABLE)) {
+  if ((interest & ORIEL_ENGINE_FD_READABLE) &&
+      (interest & ORIEL_ENGINE_FD_WRITABLE)) {
     mode = base::MessagePumpForUI::WATCH_READ_WRITE;
-  } else if (interest & ARDIA_ENGINE_FD_WRITABLE) {
+  } else if (interest & ORIEL_ENGINE_FD_WRITABLE) {
     mode = base::MessagePumpForUI::WATCH_WRITE;
   }
   auto entry = std::make_unique<Entry>(fd, interest, ready, context);
