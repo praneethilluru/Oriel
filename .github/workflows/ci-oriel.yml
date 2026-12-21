@@ -1,0 +1,48 @@
+name: Oriel CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Brand Assets, Tests & Manifests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Generate and verify Oriel icons
+        run: |
+          node scripts/generate_icons.mjs
+          test -s assets/branding/generated/windows/oriel.ico
+          test -s assets/branding/generated/macos/Oriel.icns
+          test -s assets/branding/generated/linux/hicolor/scalable/apps/dev.praneethreddy.oriel.svg
+      - name: Validate JSON manifests
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of ["package.json", "crates/ardia-ui/src/i18n/zh_hans.json", "crates/ardia-ui/src/settings/whats_sent.json"]) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+            }
+          '
+      - name: Install Rust 1.100.0
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt
+      - name: Verify formatting of Oriel modules
+        run: |
+          rustfmt --edition 2024 --check \
+            crates/ardia-theme/src/oriel_presets.rs \
+            crates/ardia-ui/src/oriel_ui.rs \
+            crates/ardia-ui/src/oriel_features/*.rs \
+            crates/ardia-sync/src/custom_folder.rs
+      - name: Run oriel_presets unit tests
+        run: cargo test --locked -p ardia-theme --lib oriel_presets
