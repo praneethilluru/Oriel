@@ -22,7 +22,7 @@ impl ControlError {
 
 pub use crate::control_protocol::CONTROL_OFF;
 
-pub const LEFT_BEFORE_ANSWER: &str = "The connection closed before Ardia answered.";
+pub const LEFT_BEFORE_ANSWER: &str = "The connection closed before Oriel answered.";
 
 pub const COMMANDS_BESIDE_PRIVATE_WINDOWS: &[&str] = &[
     "quit",

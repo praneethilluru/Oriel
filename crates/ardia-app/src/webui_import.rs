@@ -4,7 +4,7 @@ use crate::sync_engine::store::durable::{Durable, RealFs, write_atomic};
 
 pub const MARKER_FILE: &str = "linux-webui-imported.json";
 pub const MOVING_FILE: &str = "linux-webui-import.moving";
-pub const DOCUMENTS_DIR: &str = "Ardia";
+pub const DOCUMENTS_DIR: &str = "Oriel";
 pub const HOST_PROFILE: &str = "Default";
 pub const WEBUI_SESSION: &str = "linux-session.json";
 pub const SESSION: &str = "session.json";
@@ -357,7 +357,7 @@ pub fn import_for_start(config: &crate::cli::LaunchConfig) -> Result<(), String>
     let stopped = |problem: Failure| {
         count_for_start(config, IMPORT_FAILURES);
         Err(format!(
-            "Ardia didn't start because an import of the earlier Linux app's documents into {} stopped halfway: {problem}",
+            "Oriel didn't start because an import of the earlier Linux app's documents into {} stopped halfway: {problem}",
             config.data_dir.display()
         ))
     };

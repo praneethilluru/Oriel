@@ -12,19 +12,19 @@ use files::{still_running, write_private_atomic};
 pub use page::{intro_on, moving_text_on, moving_title_on, png_size};
 pub use platform::{created_date, pdf, preview_png, qr_png};
 
-pub const PDF_NAME: &str = "Ardia Recovery Kit.pdf";
-pub const TEXT_NAME: &str = "Ardia Recovery Kit.txt";
-pub const TEMPORARY_FOLDER: &str = "Ardia Recovery Kit";
+pub const PDF_NAME: &str = "Oriel Recovery Kit.pdf";
+pub const TEXT_NAME: &str = "Oriel Recovery Kit.txt";
+pub const TEMPORARY_FOLDER: &str = "Oriel Recovery Kit";
 pub const HIDDEN_WORD: &str = "••••••";
 pub const QR_SCALE: f64 = 8.0;
 
 pub const INTRO: &str = "If you don’t have access to the Mac on which you first turned on sync, you can still get your synced data on another Mac:";
 pub const STEPS: [&str; 3] = [
-    "Open Ardia › Settings › General › Sync, and choose the same sync folder.",
+    "Open Oriel › Settings › General › Sync, and choose the same sync folder.",
     "Click Enter Recovery Phrase.",
     "Paste the 24 words below.",
 ];
-pub const WARNING: &str = "Keep this kit somewhere safe, like a password manager or a printed copy. Anyone with these words and your sync folder can read your synced data. Ardia can’t recover the words for you: there’s no server and no other copy.";
+pub const WARNING: &str = "Keep this kit somewhere safe, like a password manager or a printed copy. Anyone with these words and your sync folder can read your synced data. Oriel can’t recover the words for you: there’s no server and no other copy.";
 pub const MOVING_TITLE: &str = "Moving to a new Mac?";
 pub const MOVING_TEXT: &str = "Scan this code with your iPhone’s camera to copy the words, then paste them on the new Mac with Universal Clipboard.";
 
@@ -34,7 +34,7 @@ pub fn hidden_words() -> Vec<String> {
 
 pub fn text(words: &[String], date: &str, device: &str) -> String {
     let mut lines: Vec<String> = vec![
-        "Ardia Recovery Kit".into(),
+        "Oriel Recovery Kit".into(),
         format!("Created {date} on {device}"),
         String::new(),
         intro_on(PLATFORM).into(),

@@ -212,7 +212,7 @@ pub mod mac {
             let name = std::env::current_exe()
                 .ok()
                 .and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
-                .unwrap_or_else(|| "Ardia".into());
+                .unwrap_or_else(|| "Oriel".into());
             set(&tile_data, "file-label", &text(&name));
             set(&tile_data, "file-type", &int(41));
             set(&tile_data, "file-data", &file_data);

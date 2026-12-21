@@ -23,8 +23,8 @@ use staging::{copy_staged, private_dir};
 pub const KEPT_SHARES: usize = 10;
 pub const SHARED_IMAGE_LIFETIME: Duration = Duration::from_secs(3600);
 pub const LARGEST_SHARED_IMAGE: usize = 32 * 1024 * 1024;
-pub const STAGING_PREFIX: &str = "Ardia Share Staging ";
-const ROOT_NAME: &str = "Ardia Shared Images";
+pub const STAGING_PREFIX: &str = "Oriel Share Staging ";
+const ROOT_NAME: &str = "Oriel Shared Images";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Shared {

@@ -55,7 +55,7 @@ const RULED: &[&str] = &[
 ];
 
 const NO_WEBKIT: &str =
-    "WebKit isn't part of Ardia on this platform, so pages always open in Chromium";
+    "WebKit isn't part of Oriel on this platform, so pages always open in Chromium";
 
 static SETTING_ROWS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("setting_schemas.json")).unwrap_or_default()
@@ -265,7 +265,7 @@ fn rule(
         "newTabUrl" => shaped(settings, key, value, || {
             let url = value.as_str().unwrap_or_default().trim().to_owned();
             if !url.is_empty() && ardia_state::new_tab_home::home_address(&url).is_none() {
-                return Err("newTabUrl: a New Tab page is an http or https address, about:blank, an extension page or an Ardia page".into());
+                return Err("newTabUrl: a New Tab page is an http or https address, about:blank, an extension page or an Oriel page".into());
             }
             one(json!(url))
         }),

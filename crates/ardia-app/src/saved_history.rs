@@ -9,8 +9,8 @@ use serde_json::{Value, json};
 
 use crate::coordinator::AppCoordinator;
 
-pub const HISTORY_FOLDER: &str = "Ardia Tab History";
-pub const CLEARED_MARKER: &str = "Ardia Tab History Cleared";
+pub const HISTORY_FOLDER: &str = "Oriel Tab History";
+pub const CLEARED_MARKER: &str = "Oriel Tab History Cleared";
 pub const MAX_SAVED_HISTORY_BYTES: u64 = 32 * 1024 * 1024;
 pub const LAUNCH_HISTORY_RESTORED: &str = "launch_history_restored";
 pub const LAUNCH_HISTORY_MISSING: &str = "launch_history_missing";

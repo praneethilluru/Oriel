@@ -2075,7 +2075,7 @@ impl AppCoordinator {
             return;
         }
         let Some(state_window) = self.state_window(window) else {
-            log::debug!("{tab} arrived in {window}, which has no Ardia window");
+            log::debug!("{tab} arrived in {window}, which has no Oriel window");
             return;
         };
         if let Some(known) = self.state_tab(tab) {

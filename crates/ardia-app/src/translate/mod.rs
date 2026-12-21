@@ -356,7 +356,7 @@ pub fn sample_of(value: &Value) -> Option<Sample> {
     })
 }
 
-pub const TRANSLATE_WORLD: &str = "Ardia Translate";
+pub const TRANSLATE_WORLD: &str = "Oriel Translate";
 
 async fn open_world(
     engine: &dyn ardia_engine::BrowserEngine,

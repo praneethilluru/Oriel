@@ -19,7 +19,7 @@ pub const IDC_INSTALL_PWA: i32 = 40254;
 pub const IDC_OPEN_IN_PWA_WINDOW: i32 = 34055;
 pub const IDC_CARET_BROWSING_TOGGLE: i32 = 40260;
 
-pub const RELEASE_NOTES_URL: &str = "https://ardia.dev/release-notes";
+pub const RELEASE_NOTES_URL: &str = "https://oriel.browser/release-notes";
 pub const REPORT_PROBLEM_URL: &str = "https://github.com/ardia-browser/ardia/issues/new";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -289,7 +289,7 @@ impl AppCoordinator {
     pub fn diagnostics(&self) -> String {
         let state = self.store().snapshot();
         format!(
-            "Ardia {}\nengine: {:?}\nwindows: {}\ntabs: {}\nprofiles: {}\n{}",
+            "Oriel {}\nengine: {:?}\nwindows: {}\ntabs: {}\nprofiles: {}\n{}",
             crate::cli::current_app_version(),
             self.backend(),
             state.windows.len(),

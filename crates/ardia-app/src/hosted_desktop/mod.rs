@@ -133,7 +133,7 @@ pub fn prepare_profile(config: &LaunchConfig) -> anyhow::Result<crate::instance:
     let instance = match crate::instance::claim(&config.data_dir)? {
         crate::instance::Claim::Ours(lock) => lock,
         crate::instance::Claim::Taken { pid } => anyhow::bail!(
-            "another Ardia{} has {} open",
+            "another Oriel{} has {} open",
             pid.map(|pid| format!(" (process {pid})"))
                 .unwrap_or_default(),
             config.data_dir.display()
@@ -147,7 +147,7 @@ pub fn prepare_profile(config: &LaunchConfig) -> anyhow::Result<crate::instance:
     );
     if let Some(pid) = crate::adopt::other_app_holding(&config.data_dir) {
         anyhow::bail!(
-            "another Ardia app (process {pid}) is using {}",
+            "another Oriel app (process {pid}) is using {}",
             config.data_dir.display()
         );
     }
@@ -157,7 +157,7 @@ pub fn prepare_profile(config: &LaunchConfig) -> anyhow::Result<crate::instance:
         crate::boot::take_adoption(adoption, config).map_err(|refusal| {
             crate::adopt::refuse_without_backup(&refusal);
             anyhow::anyhow!(
-                "Ardia didn't start because it couldn't back up its earlier data: {refusal}"
+                "Oriel didn't start because it couldn't back up its earlier data: {refusal}"
             )
         })?;
     }

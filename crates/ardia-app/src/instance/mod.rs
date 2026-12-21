@@ -169,8 +169,8 @@ pub fn hand_off_with(
     queue: Option<&Path>,
 ) -> i32 {
     let who = pid.map_or_else(
-        || "Another Ardia".to_owned(),
-        |pid| format!("Another Ardia (pid {pid})"),
+        || "Another Oriel".to_owned(),
+        |pid| format!("Another Oriel (pid {pid})"),
     );
     let folder = config.data_dir.display();
     if config.startup.ipc {
@@ -222,7 +222,7 @@ pub fn hand_off_with(
                 return 1;
             }
             Err(problem) => {
-                log::warn!("the running Ardia didn't answer: {problem}");
+                log::warn!("the running Oriel didn't answer: {problem}");
                 if let Some(code) = platform::leave_for_later(config, queue, &who) {
                     return code;
                 }
@@ -304,13 +304,13 @@ fn send_link(
     if reader.take(limit).read_line(&mut line)? == 0 {
         return Err(io::Error::new(
             io::ErrorKind::UnexpectedEof,
-            "the running Ardia hung up",
+            "the running Oriel hung up",
         ));
     }
     if !line.ends_with('\n') {
         return Err(io::Error::new(
             io::ErrorKind::UnexpectedEof,
-            "the running Ardia sent an incomplete reply",
+            "the running Oriel sent an incomplete reply",
         ));
     }
     let reply: Value = serde_json::from_str(&line)
@@ -329,7 +329,7 @@ fn send_link(
     let Some(error) = error.filter(|_| result.is_none() && (matches_request || refusal)) else {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "the running Ardia sent an invalid reply",
+            "the running Oriel sent an invalid reply",
         ));
     };
     if refusal && error.get("code").and_then(Value::as_str) == Some("busy") {
@@ -338,8 +338,8 @@ fn send_link(
     let message = error
         .get("message")
         .and_then(Value::as_str)
-        .unwrap_or("the running Ardia refused");
-    log::warn!("a link didn't open in the running Ardia: {message}");
+        .unwrap_or("the running Oriel refused");
+    log::warn!("a link didn't open in the running Oriel: {message}");
     Ok(LinkReply::Refused)
 }
 
@@ -392,7 +392,7 @@ pub(super) fn forward_lines_before(
             }
             Ok(LinkReply::Unsent) => return LinkAttempt::Unsent,
             Err(problem) => {
-                log::warn!("a link didn't open in the running Ardia: {problem}");
+                log::warn!("a link didn't open in the running Oriel: {problem}");
                 break;
             }
         }

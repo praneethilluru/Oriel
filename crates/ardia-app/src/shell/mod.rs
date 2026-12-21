@@ -356,9 +356,9 @@ impl Shell {
             Err(problem) => {
                 log::info!("ardia-ui didn't open {window} ({problem}), so a placeholder stands in");
                 let title = match kind {
-                    WindowKind::LittleArdia => "Little Ardia",
-                    WindowKind::Incognito => "Ardia — Incognito",
-                    _ => "Ardia",
+                    WindowKind::LittleArdia => "Quick Oriel",
+                    WindowKind::Incognito => "Oriel — Incognito",
+                    _ => "Oriel",
                 };
                 match open_placeholder(
                     cx,
@@ -431,7 +431,7 @@ impl Shell {
 }
 
 pub const WINDOWS_APP_ID: &str = "Ardia.Browser";
-pub const WINDOWS_APP_NAME: &str = "Ardia";
+pub const WINDOWS_APP_NAME: &str = "Oriel";
 
 pub fn install(
     cx: &mut App,

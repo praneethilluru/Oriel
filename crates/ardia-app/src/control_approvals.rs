@@ -169,7 +169,7 @@ pub fn load(dir: &Path, now_seconds: f64) -> Loaded {
             return Loaded {
                 entries: Vec::new(),
                 problem: Some(format!(
-                    "{FILE_NAME} isn't a private file of yours, so Ardia ignores it."
+                    "{FILE_NAME} isn't a private file of yours, so Oriel ignores it."
                 )),
             };
         }
@@ -186,7 +186,7 @@ pub fn load(dir: &Path, now_seconds: f64) -> Loaded {
         return Loaded {
             entries: Vec::new(),
             problem: Some(format!(
-                "{FILE_NAME} isn't a private file of yours, so Ardia ignores it."
+                "{FILE_NAME} isn't a private file of yours, so Oriel ignores it."
             )),
         };
     }
@@ -204,7 +204,7 @@ pub fn load(dir: &Path, now_seconds: f64) -> Loaded {
             evict_cache(&path);
             Loaded {
                 entries: Vec::new(),
-                problem: Some(format!("{FILE_NAME} is damaged, so Ardia ignores it.")),
+                problem: Some(format!("{FILE_NAME} is damaged, so Oriel ignores it.")),
             }
         }
     }

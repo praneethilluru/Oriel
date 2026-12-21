@@ -4,15 +4,15 @@ use crate::os_secrets::sealed_folder::{CONNECTED_ACCOUNTS, SealedFolder};
 use text::text_of;
 
 pub const INDEX_UNREADABLE: &str =
-    "Ardia's list of this plugin's saved secrets can't be read, so Ardia leaves it alone.";
+    "Oriel's list of this plugin's saved secrets can't be read, so Oriel leaves it alone.";
 
 pub fn leftover(plugin: &str, count: usize) -> String {
     let _ = plugin;
     match count {
-        0 => "Its secrets may still be saved in Ardia's Secrets folder. Remove the plugin again to delete them.".to_owned(),
-        1 => "1 secret is still saved in Ardia's Secrets folder. Remove the plugin again to delete it.".to_owned(),
+        0 => "Its secrets may still be saved in Oriel's Secrets folder. Remove the plugin again to delete them.".to_owned(),
+        1 => "1 secret is still saved in Oriel's Secrets folder. Remove the plugin again to delete it.".to_owned(),
         count => format!(
-            "{count} secrets are still saved in Ardia's Secrets folder. Remove the plugin again to delete them."
+            "{count} secrets are still saved in Oriel's Secrets folder. Remove the plugin again to delete them."
         ),
     }
 }

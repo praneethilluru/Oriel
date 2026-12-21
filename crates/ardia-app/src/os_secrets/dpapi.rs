@@ -7,7 +7,7 @@ pub struct Dpapi;
 
 impl Sealer for Dpapi {
     fn seal(&self, plain: &[u8], entropy: &str) -> Result<Vec<u8>, String> {
-        protect(plain, Some(entropy.as_bytes()), "Ardia secret")
+        protect(plain, Some(entropy.as_bytes()), "Oriel secret")
     }
 
     fn open(&self, sealed: &[u8], entropy: &str) -> Option<Zeroizing<Vec<u8>>> {

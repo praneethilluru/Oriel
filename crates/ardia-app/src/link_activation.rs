@@ -41,7 +41,7 @@ impl Kept {
 }
 
 pub fn report(kept: Kept) {
-    log::info!("Little Ardia link activation: {kept:?}");
+    log::info!("Quick Oriel link activation: {kept:?}");
     ardia_telemetry::counts::count(kept.field());
 }
 

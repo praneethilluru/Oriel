@@ -38,7 +38,7 @@ impl DownloadsQuestion {
             )
         };
         Self {
-            title: format!("Are you sure you want to {verb} Ardia?"),
+            title: format!("Are you sure you want to {verb} Oriel?"),
             detail,
             leave: leave.to_owned(),
             keep: "Cancel".to_owned(),

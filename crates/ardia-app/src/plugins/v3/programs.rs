@@ -18,7 +18,7 @@ use crate::plugins::programs::{self, Places, Program, registry_refusal};
 use crate::plugins::records::approval_hash;
 
 pub const STORE: &str = "ProgramsV3";
-pub const SPOOFED_OFFICIAL: &str = "it says it's one of Ardia's official plugins, but it isn't the copy Ardia's catalog pins, so its programs stay off PATH";
+pub const SPOOFED_OFFICIAL: &str = "it says it's one of Oriel's official plugins, but it isn't the copy Oriel's catalog pins, so its programs stay off PATH";
 pub const NO_FOLDER: &str = "its folder couldn't be read";
 pub const ADOPTION_BUSY: &str = "the old ardia install's installer kept its folder locked, so nothing changed; quit it and try again";
 pub const UNREVIEWED: &str = "its plugin.json changed since you approved it, so its programs stay off PATH until you review it again";
@@ -108,7 +108,7 @@ pub fn refusal(request: &Request, official: bool, pin: &[PinEntry]) -> Option<St
                 (program.claim && !(official && claims.get(&program.name) == Some(&request.id)))
                     .then(|| {
                         format!(
-                            "{} can only claim a name Ardia's catalog keeps for it",
+                            "{} can only claim a name Oriel's catalog keeps for it",
                             program.name
                         )
                     })

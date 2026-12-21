@@ -5,7 +5,7 @@ use parking_lot::Mutex;
 
 use crate::platform::account_secrets as keychain;
 
-pub const KEYCHAIN_SERVICE: &str = "Ardia Connected Accounts";
+pub const KEYCHAIN_SERVICE: &str = "Oriel Connected Accounts";
 pub const ISOLATED_FILE: &str = "Connected Accounts.json";
 const MAX_ISOLATED_BYTES: u64 = 16 << 20;
 

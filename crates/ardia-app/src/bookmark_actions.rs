@@ -4,7 +4,7 @@ use ardia_state::{Action, ProfileId, TabId, WindowId};
 
 use crate::coordinator::AppCoordinator;
 
-pub const EXPORT_FILE_NAME: &str = "Ardia Bookmarks.html";
+pub const EXPORT_FILE_NAME: &str = "Oriel Bookmarks.html";
 const BOOKMARKLET_PREFIX: &str = "javascript:";
 
 fn escape(text: &str) -> String {

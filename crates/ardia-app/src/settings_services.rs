@@ -21,7 +21,7 @@ fn shown_error(error: ardia_engine::EngineError) -> String {
 }
 
 pub const UNLOCK_FOR: Duration = Duration::from_secs(5 * 60);
-pub const PASSWORDS_FILE_NAME: &str = "Ardia Passwords.csv";
+pub const PASSWORDS_FILE_NAME: &str = "Oriel Passwords.csv";
 
 #[derive(Default)]
 pub struct SettingsValues {
@@ -540,7 +540,7 @@ impl AppCoordinator {
         let Some(dir) = self.config.data_dir.clone() else {
             self.bridge.lock().settings_services.values.insert(
                 SettingsQuery::ControlApprovals,
-                json!({ "approvals": [], "problem": "Ardia has no data folder." }),
+                json!({ "approvals": [], "problem": "Oriel has no data folder." }),
             );
             return;
         };
@@ -626,7 +626,7 @@ impl AppCoordinator {
                 return self.run_off_thread(
                     move || {
                         let coordinator =
-                            me.upgrade().ok_or_else(|| "Ardia is closing.".to_owned())?;
+                            me.upgrade().ok_or_else(|| "Oriel is closing.".to_owned())?;
                         coordinator
                             .revoke_control_key(&dir, &key)
                             .map(|removed| json!({ "removed": removed }))
@@ -954,7 +954,7 @@ pub fn local_copy_folder(data_dir: &std::path::Path, isolated: bool) -> std::pat
 }
 
 pub fn local_copy_path(folder: &std::path::Path, day: &str) -> std::path::PathBuf {
-    let base = format!("Ardia data {day}");
+    let base = format!("Oriel data {day}");
     let mut path = folder.join(format!("{base}.jsonl"));
     let mut n = 2;
     while path.exists() {

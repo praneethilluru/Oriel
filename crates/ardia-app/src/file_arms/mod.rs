@@ -30,7 +30,7 @@ const PLACE_TRIES: usize = 8;
 const STAGING_MARKS: [&str; 2] = ["/.ardia-", "/download-staging/"];
 
 pub const UNSUPPORTED: &str =
-    "Answering file panels for the ardia command needs Ardia on macOS for now.";
+    "Answering file panels for the ardia command needs Oriel on macOS for now.";
 
 pub fn supported() -> bool {
     ardia_platform::OsKind::current().is_mac()

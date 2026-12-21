@@ -689,7 +689,7 @@ pub fn answer(connection: u64, params: &Value) -> Result<Value, ControlError> {
         }
         ardia_telemetry::counts::count("cli_decide_answers_refused");
         return Err(bad(
-            "answer must be an object, a list or null; Ardia used its default",
+            "answer must be an object, a list or null; Oriel used its default",
         ));
     }
     ardia_telemetry::counts::count("cli_decide_answers");

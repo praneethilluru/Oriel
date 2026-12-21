@@ -14,7 +14,7 @@ pub struct Schema {
 
 pub const CONNECTED_ACCOUNTS: Schema = Schema {
     name: "dev.ardia.linux.ConnectedAccount",
-    label: "Ardia Connected Accounts",
+    label: "Oriel Connected Accounts",
 };
 
 pub const SYNC_KEY: Schema = Schema {
@@ -38,11 +38,11 @@ pub enum Failure {
 impl Failure {
     pub fn message(&self) -> String {
         match self {
-            Failure::NoService(_) => "No Secret Service is running, so Ardia can't keep secrets. Start GNOME Keyring, KWallet or another Secret Service, then try again.".into(),
+            Failure::NoService(_) => "No Secret Service is running, so Oriel can't keep secrets. Start GNOME Keyring, KWallet or another Secret Service, then try again.".into(),
             Failure::Locked => "The keyring stayed locked. Unlock it, then try again.".into(),
-            Failure::TooLarge => "The keyring holds a secret too large for Ardia to read.".into(),
+            Failure::TooLarge => "The keyring holds a secret too large for Oriel to read.".into(),
             Failure::Lost(detail) => {
-                format!("The keyring dropped Ardia's connection, so try again: {detail}")
+                format!("The keyring dropped Oriel's connection, so try again: {detail}")
             }
             Failure::Failed(detail) => format!("The keyring refused: {detail}"),
         }

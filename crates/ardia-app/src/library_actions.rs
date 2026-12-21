@@ -96,7 +96,7 @@ pub(crate) fn put_back(landed: impl AsRef<std::path::Path>, seen: FileIdentity, 
     };
     let mut tag = uuid::Uuid::new_v4().simple().to_string();
     tag.truncate(12);
-    let held = folder.join(format!("Ardia put back {tag}"));
+    let held = folder.join(format!("Oriel put back {tag}"));
     if !exclusive_rename_path(landed, &held) {
         return false;
     }
@@ -106,7 +106,7 @@ pub(crate) fn put_back(landed: impl AsRef<std::path::Path>, seen: FileIdentity, 
     }
     if !exclusive_rename_path(&held, landed) {
         log::warn!(
-            "an item Ardia tried to put back stays in the Trash as \"Ardia put back {tag}\", because its old name there was taken"
+            "an item Oriel tried to put back stays in the Trash as \"Oriel put back {tag}\", because its old name there was taken"
         );
     }
     false

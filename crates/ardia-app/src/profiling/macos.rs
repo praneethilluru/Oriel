@@ -50,7 +50,7 @@ pub(crate) fn watch_app_active(executor: &gpui::BackgroundExecutor) {
             ardia_profile::set_app_active(active);
             if active {
                 activity.borrow_mut().get_or_insert_with(|| {
-                    executor.prevent_app_nap("Ardia is handling foreground input")
+                    executor.prevent_app_nap("Oriel is handling foreground input")
                 });
             } else {
                 activity.borrow_mut().take();

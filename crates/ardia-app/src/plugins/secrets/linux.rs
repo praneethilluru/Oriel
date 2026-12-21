@@ -4,7 +4,7 @@ use crate::os_secrets::secret_service::{self, CONNECTED_ACCOUNTS};
 use text::text_of;
 
 pub const INDEX_UNREADABLE: &str =
-    "The keyring's list of this plugin's secrets can't be read, so Ardia leaves it alone.";
+    "The keyring's list of this plugin's secrets can't be read, so Oriel leaves it alone.";
 
 pub fn leftover(plugin: &str, count: usize) -> String {
     match count {

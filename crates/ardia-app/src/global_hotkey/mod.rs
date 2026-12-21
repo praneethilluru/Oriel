@@ -218,7 +218,7 @@ impl AppCoordinator {
         }) {
             Ok(outcome) => outcome.window,
             Err(problem) => {
-                log::warn!("the Little Ardia shortcut didn't open it: {problem}");
+                log::warn!("the Quick Oriel shortcut didn't open it: {problem}");
                 return;
             }
         };
@@ -248,7 +248,7 @@ impl AppCoordinator {
         }
         let keyed = self.platform_focus_window().as_ref() == Some(window);
         if !landed(keyed, platform::app_in_front()) {
-            log::info!("the summoned Little Ardia window isn't in front with the keyboard");
+            log::info!("the summoned Quick Oriel window isn't in front with the keyboard");
             ardia_telemetry::counts::count(behind);
         }
     }

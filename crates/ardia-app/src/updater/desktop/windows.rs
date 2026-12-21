@@ -70,7 +70,7 @@ pub(crate) fn held_for_quit(
     match held {
         Ok(held) => {
             log::info!(
-                "[updater] build {} is verified and held; it installs once Ardia has quit",
+                "[updater] build {} is verified and held; it installs once Oriel has quit",
                 held.ready().offer.build
             );
             let kept = attached_coordinator().upgrade().is_some_and(|coordinator| {

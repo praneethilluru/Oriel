@@ -115,14 +115,14 @@ pub fn refusal(text: &str, entry: &PinEntry, pin: &[PinEntry]) -> Option<String>
     }
     if field("version") != Some(entry.version.as_str()) {
         return Some(format!(
-            "its plugin.json isn't version {}, the one this Ardia pins",
+            "its plugin.json isn't version {}, the one this Oriel pins",
             entry.version
         ));
     }
     for program in claimed_programs(text) {
         if !entry.reserved_programs.contains(&program) {
             return Some(format!(
-                "it claims {program}, which this Ardia doesn't reserve for it"
+                "it claims {program}, which this Oriel doesn't reserve for it"
             ));
         }
         let owner = pin
@@ -131,7 +131,7 @@ pub fn refusal(text: &str, entry: &PinEntry, pin: &[PinEntry]) -> Option<String>
             .map(|e| e.name.as_str());
         if owner != Some(entry.name.as_str()) {
             return Some(format!(
-                "it claims {program}, which Ardia's signed list doesn't give it"
+                "it claims {program}, which Oriel's signed list doesn't give it"
             ));
         }
     }

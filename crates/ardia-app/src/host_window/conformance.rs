@@ -255,7 +255,7 @@ fn roles_and_caller_handoff_respect_platform_capabilities() {
             window.clone(),
             FakeWindowEntry::visible(77, LogicalRect::new(0.0, 0.0, 600.0, 400.0)),
         );
-        bridge.set_title_text(&window, "Ardia Browser");
+        bridge.set_title_text(&window, "Oriel Browser");
         bridge.set_caller_app(Some(CallerApp::new("com.apple.mail", Some(42))));
         bridge.set_window_role(handle, WindowRole::Floating);
         bridge.set_window_accessibility_title(handle);
@@ -268,7 +268,7 @@ fn roles_and_caller_handoff_respect_platform_capabilities() {
             );
             assert_eq!(
                 super::accessibility_title(handle).as_deref(),
-                Some("Ardia Browser")
+                Some("Oriel Browser")
             );
             assert_eq!(
                 super::caller_app_for_link(None),

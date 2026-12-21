@@ -264,7 +264,7 @@ pub fn parse(
         match name.as_str() {
             "--" => engine_only = true,
             "-h" | "--help" => return exit(0, USAGE),
-            "--version" => return exit(0, format!("Ardia {}", current_app_version())),
+            "--version" => return exit(0, format!("Oriel {}", current_app_version())),
             "--data-dir" => match value("a folder") {
                 Ok(dir) => data_dir = Some(PathBuf::from(dir)),
                 Err(outcome) => return outcome,

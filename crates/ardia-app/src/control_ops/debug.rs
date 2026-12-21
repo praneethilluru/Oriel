@@ -6,7 +6,7 @@ use crate::ipc::ControlError;
 
 pub const METHODS: &[SocketMethod] = &[method! {
     "debug.windows", false, Now(windows), "{ windows: [{ category, platform_key, platform_main, gpui_active, ardia_focused, visible, display_link_attached, drawables_parked, pending_presents, first_frame_drawn, frame_count, last_frame_age_ms, queued_keys }] }",
-    "Health of every open window, private ones included, by category only (main, little, private, settings, onboarding, import, intro, inspector): whether the platform and Ardia agree on the key window, whether frames are drawing and presenting, and how many keys wait in its search field. Never a window id, URL or title. Plugins can't call it",
+    "Health of every open window, private ones included, by category only (main, little, private, settings, onboarding, import, intro, inspector): whether the platform and Oriel agree on the key window, whether frames are drawing and presenting, and how many keys wait in its search field. Never a window id, URL or title. Plugins can't call it",
     json!({ "type": "object", "properties": {}, "additionalProperties": false })
 }];
 

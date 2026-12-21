@@ -5,8 +5,8 @@ use parking_lot::Mutex;
 
 use crate::platform::plugin_secrets as keychain;
 
-pub const PLUGIN_KEYCHAIN_SERVICE: &str = "Ardia Connected Accounts";
-pub const EARLIER_PLUGIN_KEYCHAIN_SERVICE: &str = "Ardia Plugins";
+pub const PLUGIN_KEYCHAIN_SERVICE: &str = "Oriel Connected Accounts";
+pub const EARLIER_PLUGIN_KEYCHAIN_SERVICE: &str = "Oriel Plugins";
 
 pub fn read_moving_earlier(
     current: impl FnOnce() -> Result<Option<String>, String>,

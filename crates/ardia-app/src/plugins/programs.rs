@@ -116,7 +116,7 @@ pub fn places_for(
         places.confined = Some(data);
         return Ok(places);
     }
-    let home = home.ok_or("Ardia couldn't find your home folder")?;
+    let home = home.ok_or("Oriel couldn't find your home folder")?;
     let (store, bin_dir) = os::program_dirs(data_dir, home);
     Ok(Places::new(store, bin_dir))
 }
@@ -170,7 +170,7 @@ pub fn registry_refusal(
 ) -> Option<String> {
     let owner = claims.get(program)?;
     (!(built_in && owner == plugin))
-        .then(|| format!("{program} belongs to Ardia's official {owner} plugin"))
+        .then(|| format!("{program} belongs to Oriel's official {owner} plugin"))
 }
 
 pub fn version_folder_name(version: Option<&str>, approved: &str) -> String {
@@ -474,7 +474,7 @@ impl Bin {
         }
         if !moved_without_replacing(&claimed, &entry) {
             log::warn!(
-                "a launcher that changed while Ardia removed it was kept as {}",
+                "a launcher that changed while Oriel removed it was kept as {}",
                 claimed.display()
             );
         }
@@ -754,7 +754,7 @@ fn copy_tree(
             return Err(format!("a name in {here} has control characters"));
         }
         if relative.is_empty() && RESERVED.contains(&name.to_lowercase().as_str()) {
-            return Err(format!("{label} is reserved for Ardia"));
+            return Err(format!("{label} is reserved for Oriel"));
         }
         let from = source.join(&name);
         let meta =
@@ -800,7 +800,7 @@ fn copy_tree(
             match pinned {
                 Some(pinned) => {
                     let untrusted =
-                        || format!("{label} doesn't match the download this Ardia trusts");
+                        || format!("{label} doesn't match the download this Oriel trusts");
                     let expected = pinned.file(&label).ok_or_else(untrusted)?;
                     if opened
                         .executable
@@ -999,7 +999,7 @@ fn official_pinned(
     let Some(sha) = super::official::sha_of_folder_id(folder_id) else {
         return Ok(None);
     };
-    let untrusted = || "its copy doesn't match the download this Ardia trusts".to_owned();
+    let untrusted = || "its copy doesn't match the download this Oriel trusts".to_owned();
     let plugin = folder.parent().ok_or_else(untrusted)?;
     let name = plugin
         .file_name()

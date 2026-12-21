@@ -20,7 +20,7 @@ pub const IDC_DEV_TOOLS_CONSOLE: i32 = 40005;
 pub const IDC_DEV_TOOLS_INSPECT: i32 = 40023;
 pub const NO_FREEZE_RECORDS: &str = "Freeze records aren't kept on this platform.";
 pub const REPOSITORY: &str = "https://github.com/ardia-browser/ardia";
-pub const ABOUT_NOTICE: &str = "© 2026 Mantra Patel. Ardia is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. Its source is at the link below. It's built on Chromium and uBlock Origin, each under its own license.";
+pub const ABOUT_NOTICE: &str = "© 2026 Praneeth Reddy. Oriel is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. See NOTICE for third-party attributions including Chromium and uBlock Origin.";
 
 pub const JUMP_TO_SELECTION_SCRIPT: &str = r#"(() => {
   const focused = () => {

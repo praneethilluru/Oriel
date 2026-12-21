@@ -151,7 +151,7 @@ fn ensure_shortcut(folder: &Path, executable: &Path) -> windows::core::Result<()
         if shortcut_identity(&primary).is_ok_and(|id| id == APP_ID) {
             return Ok(());
         }
-        folder.join("Ardia Notifications.lnk")
+        folder.join("Oriel Notifications.lnk")
     } else {
         primary
     };
@@ -164,7 +164,7 @@ fn ensure_shortcut(folder: &Path, executable: &Path) -> windows::core::Result<()
 fn notifier() -> anyhow::Result<ToastNotifier> {
     let key = windows_registry::CURRENT_USER
         .create(format!(r"Software\Classes\AppUserModelId\{APP_ID}"))?;
-    key.set_string("DisplayName", "Ardia")?;
+    key.set_string("DisplayName", "Oriel")?;
     key.set_string("CustomActivator", format!("{{{ACTIVATOR:?}}}"))?;
     ensure_shortcut(&programs_folder()?, &std::env::current_exe()?)?;
     Ok(ToastNotificationManager::CreateToastNotifierWithId(

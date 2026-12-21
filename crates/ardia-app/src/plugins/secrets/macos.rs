@@ -8,7 +8,7 @@ use security_framework::passwords::{
 const NOT_FOUND: i32 = -25300;
 
 pub const INDEX_UNREADABLE: &str =
-    "The Keychain's list of this plugin's secrets can't be read, so Ardia leaves it alone.";
+    "The Keychain's list of this plugin's secrets can't be read, so Oriel leaves it alone.";
 
 pub fn leftover(plugin: &str, count: usize) -> String {
     match count {

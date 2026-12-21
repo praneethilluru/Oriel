@@ -34,7 +34,7 @@ impl FetchCode {
             }
             FetchCode::Failed => "Couldn't download it. Try again.",
             FetchCode::Verify => {
-                "The download didn't match the copy this version of Ardia trusts, so it wasn't installed."
+                "The download didn't match the copy this version of Oriel trusts, so it wasn't installed."
             }
             FetchCode::Cancelled => "Canceled.",
             FetchCode::Unsupported => "Not available in this version of Ardia.",
@@ -157,7 +157,7 @@ pub fn fetch(
         return Err(failed(
             FetchCode::Unsupported,
             FetchCause::Other,
-            format!("this Ardia doesn't pin an official {} plugin", entry.name),
+            format!("this Oriel doesn't pin an official {} plugin", entry.name),
         ));
     };
     if let Some(copy) = store.copy(&entry.name, &entry.sha256)
@@ -264,7 +264,7 @@ pub fn verify_and_publish(
             FetchCode::Verify,
             FetchCause::Mismatch,
             format!(
-                "the download doesn't match the copy this Ardia pins (SHA-256 {}…, not {}…)",
+                "the download doesn't match the copy this Oriel pins (SHA-256 {}…, not {}…)",
                 &held.sha[..12],
                 &entry.sha256[..12]
             ),
@@ -309,7 +309,7 @@ fn http_client() -> Option<Arc<dyn HttpClient>> {
     static CLIENT: OnceLock<Option<Arc<dyn HttpClient>>> = OnceLock::new();
     CLIENT
         .get_or_init(|| {
-            reqwest_client::ReqwestClient::user_agent("Ardia")
+            reqwest_client::ReqwestClient::user_agent("Oriel")
                 .ok()
                 .map(|c| Arc::new(c) as Arc<dyn HttpClient>)
         })

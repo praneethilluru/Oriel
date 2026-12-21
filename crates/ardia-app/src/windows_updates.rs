@@ -566,7 +566,7 @@ pub fn start_held(held: Held) -> Result<(), Failure> {
     match &started {
         Ok(()) => {
             ardia_telemetry::counts::count("windows_update_installs");
-            log::info!("[updater] started the installer for build {build} as Ardia quits");
+            log::info!("[updater] started the installer for build {build} as Oriel quits");
         }
         Err(failure) => {
             ardia_telemetry::counts::count("windows_update_install_failures");
@@ -626,18 +626,18 @@ pub fn reopen_after_refused_install(
         Ok(()) => {
             ardia_telemetry::counts::count("windows_update_refused_reopens");
             log::info!(
-                "[updater] Ardia reopens once it has quit, since the installer didn't start"
+                "[updater] Oriel reopens once it has quit, since the installer didn't start"
             );
         }
         Err(problem) => {
             ardia_telemetry::counts::count("windows_update_refused_reopen_failures");
-            log::warn!("[updater] Ardia won't reopen after the installer didn't start: {problem}");
+            log::warn!("[updater] Oriel won't reopen after the installer didn't start: {problem}");
         }
     }
 }
 
 pub fn install_failure_notice() -> String {
-    "Ardia couldn't start the update installer, so it didn't update. Choose Update to try again."
+    "Oriel couldn't start the update installer, so it didn't update. Choose Update to try again."
         .to_owned()
 }
 

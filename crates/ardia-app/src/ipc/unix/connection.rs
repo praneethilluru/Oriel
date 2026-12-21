@@ -134,7 +134,7 @@ impl ExpiringWriter {
         let _ = self.stream.shutdown(std::net::Shutdown::Both);
         io::Error::new(
             io::ErrorKind::TimedOut,
-            "the program's approval ran out while Ardia waited for it to read",
+            "the program's approval ran out while Oriel waited for it to read",
         )
     }
 }

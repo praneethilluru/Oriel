@@ -79,7 +79,7 @@ impl Watcher {
         let files = Arc::new(Mutex::new(files));
         let handled = files.clone();
         let handler = RcBlock::new(move || handled.lock().drain());
-        let label = DispatchQueue::new("ardia.dev-tokens.watch", None);
+        let label = DispatchQueue::new("oriel.browser-tokens.watch", None);
         let source = unsafe {
             let source = DispatchSource::new(
                 (&raw const _dispatch_source_type_read).cast_mut(),

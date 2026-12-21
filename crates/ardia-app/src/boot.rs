@@ -8,7 +8,7 @@ mod ipc {
 
     pub(super) fn start_ipc(config: &LaunchConfig, _: &Arc<AppCoordinator>) {
         if config.startup.ipc {
-            log::warn!("the ardia command's control socket needs Ardia on macOS or Linux for now");
+            log::warn!("the oriel command's control socket needs Oriel on macOS or Linux for now");
         }
     }
 }
@@ -68,7 +68,7 @@ pub fn run(args: impl IntoIterator<Item = OsString>) -> i32 {
     match launch(config) {
         Ok(code) => code,
         Err(problem) => {
-            log::error!("Ardia couldn't start: {problem:#}");
+            log::error!("Oriel couldn't start: {problem:#}");
             1
         }
     }

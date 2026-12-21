@@ -505,7 +505,7 @@ fn remove_remote(c: &AppCoordinator, connection: u64, p: Value, done: Done) {
     let profile = or_done!(offered_now(c, &sync_id, REMOVING, removable), done);
     let Some(window) = crate::ipc::control_window(&now(c)) else {
         return done(Err(refused(format!(
-            "{} wasn't removed from sync: Ardia asks the user first, and no window is open to ask in.",
+            "{} wasn't removed from sync: Oriel asks the user first, and no window is open to ask in.",
             profile.name
         ))));
     };
@@ -546,7 +546,7 @@ fn remove_remote(c: &AppCoordinator, connection: u64, p: Value, done: Done) {
             Some(true) => {}
             Some(false) => {
                 return Err(failed(format!(
-                    "{} is marked for removal on this Mac, but the mark couldn't be saved, so it may come back after Ardia restarts.",
+                    "{} is marked for removal on this Mac, but the mark couldn't be saved, so it may come back after Oriel restarts.",
                     profile.name
                 )));
             }
@@ -617,7 +617,7 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "sync.removeRemoteProfile", true, Later(remove_remote) wait Some(super::table::A_PERSON_ANSWERS), "{removed, remoteProfiles}",
-        "Remove a profile that's only on your other devices from sync, as Remove… beside it under Settings › General › Profiles on your other devices does; Ardia asks the user to confirm first",
+        "Remove a profile that's only on your other devices from sync, as Remove… beside it under Settings › General › Profiles on your other devices does; Oriel asks the user to confirm first",
         sync_id_params()
     },
     method! {

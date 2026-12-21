@@ -39,10 +39,10 @@ fn reason_text(reason: &str) -> Option<&'static str> {
         "folderUpload" => "is a folder; only files can be armed for upload",
         "stagingFailed" => "couldn't be copied for the page to read",
         "symlink" => "is a symbolic link; name the file itself",
-        "exists" => "already exists; Ardia won't replace a file",
+        "exists" => "already exists; Oriel won't replace a file",
         "folderMissing" => "is in a folder that doesn't exist",
         "notAFolder" => "is inside something that isn't a folder",
-        "folderNotWritable" => "is in a folder Ardia can't write to",
+        "folderNotWritable" => "is in a folder Oriel can't write to",
         "badName" => "has a name a file can't take",
         _ => return None,
     })
@@ -71,7 +71,7 @@ fn refusal(r: &Refusal) -> ControlError {
                     .map_or_else(|| "The path".to_owned(), |p| clipped(p, 200));
                 bad(format!("{path} {why}."))
             }
-            None => failed(format!("Ardia couldn't arm that ({}).", clipped(other, 40))),
+            None => failed(format!("Oriel couldn't arm that ({}).", clipped(other, 40))),
         },
     }
 }
@@ -143,7 +143,7 @@ fn arm(
         return done(Err(bad(format!("{problem}."))));
     }
     let Some(id) = arm_id() else {
-        return done(Err(failed("Ardia couldn't arm that (random).")));
+        return done(Err(failed("Oriel couldn't arm that (random).")));
     };
     let s = now(c);
     let document = match (kind, &tab) {
@@ -216,15 +216,15 @@ fn arm(
                 let live = now(c);
                 let Some(live_tab) = live.tab(tab) else {
                     record(arms.drop_new(&id, now_seconds()).finish().1);
-                    return done(Err(no_window("The tab closed while Ardia armed it, so nothing is armed.")));
+                    return done(Err(no_window("The tab closed while Oriel armed it, so nothing is armed.")));
                 };
                 if expected_window.as_deref() != Some(live_tab.window_id.as_str()) {
                     record(arms.drop_new(&id, now_seconds()).finish().1);
-                    return done(Err(refused("The tab moved to another window while Ardia armed it, so nothing is armed.")));
+                    return done(Err(refused("The tab moved to another window while Oriel armed it, so nothing is armed.")));
                 }
                 if kind == Kind::Upload && c.tab_document(&TabId::new(tab)) != expected_document {
                     record(arms.drop_new(&id, now_seconds()).finish().1);
-                    return done(Err(refused("The tab navigated while Ardia armed it, so nothing is armed.")));
+                    return done(Err(refused("The tab navigated while Oriel armed it, so nothing is armed.")));
                 }
             }
             let field = match kind {
@@ -238,7 +238,7 @@ fn arm(
     if let Err(problem) = started {
         log::warn!("[automation] a file arm didn't start: {problem}");
         if let Some(done) = reply.lock().take() {
-            done(Err(failed("Ardia couldn't arm that (no thread).")));
+            done(Err(failed("Oriel couldn't arm that (no thread).")));
         }
     }
 }
@@ -548,7 +548,7 @@ pub const METHODS: &[SocketMethod] = &[
                 "items": schema::text("An absolute path on this Mac, at most 1024 bytes"),
                 "minItems": 1,
                 "maxItems": 64,
-                "description": "Regular files to choose (Ardia hands the page its own copy of each); more than one only for a chooser that takes several"
+                "description": "Regular files to choose (Oriel hands the page its own copy of each); more than one only for a chooser that takes several"
             },
             "once": schema::bool("Answer only the next one (default true); false keeps answering until the time runs out or files.disarm"),
             "seconds": schema::int("How long the arm waits, in seconds (default 120, at most 600)", Some(1), Some(600))

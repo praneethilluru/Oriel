@@ -229,13 +229,13 @@ pub fn arc_notes(
         }
         if a.dropped > 0 {
             notes.push(format!(
-                "{} {} read: Ardia reads Arc's newest 1,500.",
+                "{} {} read: Oriel reads Arc's newest 1,500.",
                 plural(a.dropped, "older archived tab"),
                 if a.dropped == 1 { "wasn't" } else { "weren't" }
             ));
         }
         if a.clean_up == SettingOutcome::Kept {
-            notes.push("Arc's archive timing wasn't imported, because you've already set when Ardia cleans up tabs.".into());
+            notes.push("Arc's archive timing wasn't imported, because you've already set when Oriel cleans up tabs.".into());
         }
     }
     notes

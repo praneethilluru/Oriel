@@ -164,7 +164,7 @@ pub fn read_programs(
                     key.as_str(),
                     "name" | "path" | "claim" | "example" | "afterUpdate"
                 ) {
-                    problems.push(format!("{at}.{key} is not a program field Ardia knows"));
+                    problems.push(format!("{at}.{key} is not a program field Oriel knows"));
                 }
             }
             let name = item.get("name").and_then(Value::as_str).unwrap_or_default();
@@ -298,10 +298,10 @@ pub fn check_against(
         problems.push("contributes.programs needs capabilities.programs".into());
     }
     if metadata.official && !reservations.plugins.contains(id) {
-        problems.push("official is only for plugins Ardia's catalog lists".into());
+        problems.push("official is only for plugins Oriel's catalog lists".into());
     }
     if metadata.always_on && !metadata.official {
-        problems.push("alwaysOn is only for Ardia's official plugins".into());
+        problems.push("alwaysOn is only for Oriel's official plugins".into());
     }
     let reserved = &reservations.programs;
     for program in programs {
@@ -309,14 +309,14 @@ pub fn check_against(
             && (owner != id || !metadata.official)
         {
             problems.push(format!(
-                "program {} is kept for Ardia's official {owner} plugin",
+                "program {} is kept for Oriel's official {owner} plugin",
                 program.name
             ));
         }
         let reserves = reserved.get(&program.name).is_some_and(|owner| owner == id);
         if program.claim && !(metadata.official && reserves) {
             problems.push(format!(
-                "program {} can only claim a name Ardia's catalog keeps for this plugin",
+                "program {} can only claim a name Oriel's catalog keeps for this plugin",
                 program.name
             ));
         }

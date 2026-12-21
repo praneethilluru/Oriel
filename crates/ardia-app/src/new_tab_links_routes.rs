@@ -460,7 +460,7 @@ fn a_rewritten_link_that_opens_little_ardia_loads_the_rewrite_there() {
     };
     assert!(
         f.until_answering(rewrite_links_only, PATIENCE, shown),
-        "Little Ardia shows {:?} and loads {:?}",
+        "Quick Oriel shows {:?} and loads {:?}",
         f.app.state_tab(link).map(|tab| f.url_of(&tab)),
         f.engine.tab_info(link).map(|info| info.url)
     );

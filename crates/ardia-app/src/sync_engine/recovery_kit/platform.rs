@@ -112,7 +112,7 @@ fn visit_layout(words: &[String], date: &str, device: &str, mut emit: impl FnMut
     emit_block(
         &mut y,
         &mut emit,
-        "Ardia Recovery Kit",
+        "Oriel Recovery Kit",
         ("F1", 26.0, 0.1),
         full,
         4.0,

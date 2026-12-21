@@ -11,7 +11,7 @@ pub use crate::platform::menu_catalog as catalog;
 pub const NO_SUCH_MENU: &str = "There's no open menu with that id; menus.open lists them.";
 pub const PRIVATE_WINDOW_OPEN: &str =
     "A private window is open, so the ardia command doesn't use the menu bar until it closes.";
-pub const NATIVE_ITEMS_NEED_VISIBLE: &str = "A background Ardia runs no native menu item (Minimize, Zoom and the like), and run refuses every command there, so menus.runBar runs nothing in it.";
+pub const NATIVE_ITEMS_NEED_VISIBLE: &str = "A background Oriel runs no native menu item (Minimize, Zoom and the like), and run refuses every command there, so menus.runBar runs nothing in it.";
 pub const DYNAMIC_ROW_REFUSED: &str = "That row stands for a menu built from open windows, profiles, pages or history, which the ardia command doesn't read or run.";
 pub const NO_SUCH_ITEM: &str =
     "There's no menu bar item with that path and ref; menus.bar lists them.";
@@ -75,7 +75,7 @@ fn menu_schema() -> Value {
 pub const METHODS: &[SocketMethod] = &[
     method! {
         "menus.open", false, Now(open), "[{id, kind, window, tab, items}]",
-        "Page context menus captured in a hidden Ardia, each with the tab and window it came from and its items' enabled and checked state. No other menu is listed: one on screen (a page's, a <select> popup's, Ardia's own, WebKit's) has no proven source",
+        "Page context menus captured in a hidden Oriel, each with the tab and window it came from and its items' enabled and checked state. No other menu is listed: one on screen (a page's, a <select> popup's, Oriel's own, WebKit's) has no proven source",
         empty()
     },
     method! {
@@ -98,7 +98,7 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "menus.runBar", true, Now(run_bar), "{ok, title, command? | action?}",
-        "Run a menu bar item from menus.bar: an Ardia command goes through run and its policy (refused when it needs the person, such as Open File or Print); a window item (Minimize, Zoom, Enter Full Screen, Minimize All, Arrange in Front) goes to the named key window or the app, with no menu validation. In a background Ardia it runs nothing: run refuses every command there, and native items need a visible Ardia. Also refused while any private window is open, for dynamic rows, and for Quit, Hide, Close Window, updates and items that only act through the responder chain",
+        "Run a menu bar item from menus.bar: an Oriel command goes through run and its policy (refused when it needs the person, such as Open File or Print); a window item (Minimize, Zoom, Enter Full Screen, Minimize All, Arrange in Front) goes to the named key window or the app, with no menu validation. In a background Oriel it runs nothing: run refuses every command there, and native items need a visible Ardia. Also refused while any private window is open, for dynamic rows, and for Quit, Hide, Close Window, updates and items that only act through the responder chain",
         obj(
             json!({
                 "path": path_schema(),

@@ -87,7 +87,7 @@ pub const METHODS: &[SocketMethod] = &[
         "presets.describe", false, Now(describe), "{preset, settings, color, pins, lines}",
         "What a setup code would change, without changing anything",
         schema::obj(
-            json!({ "code": schema::text("A setup code like ardia1-…, from the demo on ardia.dev") }),
+            json!({ "code": schema::text("A setup code like ardia1-…, from the demo on oriel.browser") }),
             &["code"],
         )
     },
@@ -95,7 +95,7 @@ pub const METHODS: &[SocketMethod] = &[
         "presets.apply", true, Now(apply), "{ok, window, lines}",
         "Apply a setup code as Settings › Apply a setup code does: layout and look settings, the window's profile colour and its pinned apps",
         schema::obj(json!({
-            "code": schema::text("A setup code like ardia1-…, from the demo on ardia.dev"),
+            "code": schema::text("A setup code like ardia1-…, from the demo on oriel.browser"),
             "window": schema::text("The window whose profile takes the colour and pinned apps; the focused one when left out")
         }), &["code"])
     },

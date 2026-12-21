@@ -87,7 +87,7 @@ impl AppCoordinator {
         {
             return;
         }
-        log::info!("the last window closed, so Ardia quits");
+        log::info!("the last window closed, so Oriel quits");
         ardia_telemetry::counts::count(LAST_WINDOW_QUITS);
         self.request_quit();
     }
