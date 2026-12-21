@@ -1,6 +1,6 @@
-# Contributing to Ardia
+# Contributing to Oriel
 
-Ardia is a macOS browser with Dia's polish and Arc's sidebar, running on Chrome's own framework (Chromium 157). Two
+Oriel is a macOS browser with Dia's polish and Arc's sidebar, running on Chrome's own framework (Chromium 159). Two
 people run it, with a lot of help from coding agents, and ship nightlies most days. We take bug fixes and features
 from anyone. This page is the rules, and what the owner keeps asking for in review, written down so you don't have to
 learn it there.
@@ -17,9 +17,9 @@ much you can have open at once depends on who you are.
 | The team, `.github/TEAM.td` | Anything | None |
 
 A crash, a regression, and something that shipped and behaves wrong are bugs. A new setting, a new shortcut, a
-restyle, a new platform, and a Dia feature Ardia doesn't have yet are features. Both start as an issue: use the bug
+restyle, a new platform, and a Dia feature Oriel doesn't have yet are features. Both start as an issue: use the bug
 report or feature request form. If you only have a rough idea and want to talk it through first, post it in
-[Ideas](https://github.com/ardia-browser/ardia/discussions/categories/ideas).
+[Ideas](https://github.com/praneethilluru/oriel/discussions/categories/ideas).
 
 The best help often isn't a pull request:
 
@@ -33,7 +33,7 @@ requests opened from 14 November 2026; earlier ones are looked at one by one.
 
 ## What we will and won't take
 
-Ardia copies Dia's look and behaviour on purpose, and uses Arc's layout for the sidebar. A change that makes it
+Oriel copies Dia's look and behaviour on purpose, and uses Arc's layout for the sidebar. A change that makes it
 behave more like Dia is almost always welcome. A change that restyles it to taste is not, unless the owner asked.
 
 Out of scope:
@@ -64,10 +64,10 @@ scripts/ui-preview.mjs --watch popovers
 scripts/ui-preview.mjs --watch ntp ask
 ```
 
-`ntp` opens the New Tab page with one of its cards showing: `ask` (Help fix Ardia?), `check-in`
+`ntp` opens the New Tab page with one of its cards showing: `ask` (Help fix Oriel?), `check-in`
 or `postcard` (release notes). The ask never shows beside the other two, so each is its own preview.
 
-Open Design System at `ardia://design-system` in Ardia Dev or use the `components` preview above.
+Open Design System at `ardia://design-system` in Oriel Dev or use the `components` preview above.
 Open `ardia://design-system#foundations` for Typography. The old `#tokens` link opens it too.
 The eight Foundations sections are Typography, Colors, Spacing & Layout, Shape, Elevation,
 Materials, Motion and Iconography. Try `#shape`, `#spacing-layout` and `#iconography`.
@@ -165,14 +165,14 @@ installs it on the first build). Node 24 and pnpm 12 run the scripts.
 
 ```sh
 scripts/build-gpui-macos.sh --out build
-open -g -n --env ARDIA_BACKGROUND=1 --env ARDIA_DATA_DIR=/tmp/ardia-dev build/Ardia.app
+open -g -n --env ARDIA_BACKGROUND=1 --env ARDIA_DATA_DIR=/tmp/oriel-dev build/Oriel.app
 ```
 
 You don't need to build Chromium. The app's build downloads the prebuilt engine that matches your checkout's macOS
 engine key (`engine/engine-key.sh --platform macos`) from `packages/ardiacore/prebuilt-engines*.tsv`. To change the
 engine, change `engine/` in your branch and let Engine CI build it (`.agents/guides/engine.md`).
 
-Every test instance gets a throwaway `ARDIA_DATA_DIR`, so it never touches the Ardia you browse with, and
+Every test instance gets a throwaway `ARDIA_DATA_DIR`, so it never touches the Oriel you browse with, and
 `ARDIA_BACKGROUND=1` keeps it from popping up over your work.
 
 Where things live:
@@ -185,7 +185,7 @@ Where things live:
 | `packages/core` | Omnibox parsing and suggestions, pure TypeScript with tests |
 | `packages/core-rs`, `packages/sync` | Shared Rust cores, iCloud sync |
 | `engine/` | Our patches to Chromium and our Chrome-side code |
-| `apps/site` | ardia.dev (Astro) |
+| `apps/site` | oriel.browser (Astro) |
 | `infra/<service>` | Deploy setups, one folder per service |
 
 `.agents/guides/architecture.md` explains the architecture in depth. It's written for agents and is just as useful to people.
@@ -218,7 +218,7 @@ Parity covers behaviour too. Most bugs the owner reports are UX that any browser
 
 ### It lets Chrome do the work
 
-Ardia is real Chromium. Before writing our own version of something, check whether Chrome already does it and we're
+Oriel is real Chromium. Before writing our own version of something, check whether Chrome already does it and we're
 getting in the way. "Shouldn't Chrome's default behaviour just work here?" is the first question the owner asks about
 a bug, and the answer is often yes. When a fix needs a hook in Chrome's code, keep it the smallest hook that works.
 
@@ -243,7 +243,7 @@ to follow real wall-clock time doesn't count as proof.
   stay.
 - Read the surrounding code first and match its naming and idioms. New features go in new files where that makes
   sense.
-- Repo skills live only in `.agents/skills` (linked as `.claude/skills`) and hold only Ardia-specific maintainer
+- Repo skills live only in `.agents/skills` (linked as `.claude/skills`) and hold only Oriel-specific maintainer
   workflows (`release`, `stats`). Personal workflow skills and generic design or language skills belong in your own
   agent's user directory, so the repo never overrides them. Deploy setups live only in `infra/<service>`.
 
@@ -268,7 +268,7 @@ The end-to-end checks (shortcuts, tab dragging, profile swipes, windowing, sync,
 need a built app and run hidden instances. `.agents/guides/testing.md` lists each one with what it guards. When you fix a
 regression, add its case to the matching check so it can't come back quietly.
 
-Never read a real browser profile in a test, Ardia's included. Build fixtures. Screenshots for the site, the README or
+Never read a real browser profile in a test, Oriel's included. Build fixtures. Screenshots for the site, the README or
 a PR use neutral pages, never someone's feed or personal data.
 
 ## Engine changes
@@ -285,7 +285,7 @@ prompts, re-auth) needs a strong reason in the PR.
 
 ## Reporting a bug
 
-Use the bug report form; blank issues are off. The form adds the `bug` label. Something Ardia doesn't do yet goes in
+Use the bug report form; blank issues are off. The form adds the `bug` label. Something Oriel doesn't do yet goes in
 the feature request form instead, which adds `enhancement`: say what you want, why it helps, and show how Dia or Arc
 does it if they do. A maintainer swaps the label when a report lands in the wrong form.
 
@@ -302,7 +302,7 @@ The fastest bug to fix is one with a screen recording. Include:
 
 One person works on an issue at a time, so two people don't build the same thing. Before you start, look at the issue's
 assignee and its linked pull requests. If either is someone else, the issue is taken: pick another one, or ask on
-it. [This search](https://github.com/ardia-browser/ardia/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr)
+it. [This search](https://github.com/praneethilluru/oriel/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr)
 lists the free ones.
 
 - **Take it.** Comment `/take` and you're assigned; or open a pull request, a draft is fine, with `Closes #<issue>`.
@@ -326,7 +326,7 @@ issue.
   links an issue only for a PR into `main`; for a PR stacked on another PR's branch the check reads
   `Closes #<issue>` from the description itself.
 - **Bug fixes and features.** Anyone can send either. A feature still has to fit
-  [What we will and won't take](#what-we-will-and-wont-take): it makes Ardia behave more like Dia, or Arc for the
+  [What we will and won't take](#what-we-will-and-wont-take): it makes Oriel behave more like Dia, or Arc for the
   sidebar, and puts no AI in the base browser.
 - **One problem per PR.** Fix one problem and include everything that fix needs: code, tests, docs. Cleanup,
   refactors and a second fix go in their own PRs. Describe the change the way a user would notice it ("dragging a
@@ -378,7 +378,7 @@ follow `apps/site/src/content/release-notes/README.md`. The site has to look rig
 
 ## Working with a coding agent
 
-Plenty of Ardia was written by agents, so using one is fine. Point it at `AGENTS.md` and `.agents/guides/architecture.md`
+Plenty of Oriel was written by agents, so using one is fine. Point it at `AGENTS.md` and `.agents/guides/architecture.md`
 first. Those files hold the owner's standing rules (hidden test instances, no focus stealing, isolated builds, the
 no-comments rule), and they're why a change goes in without a long back-and-forth. Your own instructions to the agent
 come first: if you tell it to skip local builds, it pushes and lets CI check the change, and it never needs a full
@@ -391,7 +391,7 @@ answering for it. End the PR description with the model and harness that did the
 
 ## License
 
-Ardia's own files are Apache-2.0, and Ardia as distributed is GPL-3.0 (see NOTICE). Before your first pull request
+Oriel is licensed under GNU GPL v3.0 (see LICENSE and NOTICE). Before your first pull request
 is merged you sign the [Contributor License Agreement](CLA.md): you keep the copyright in your work and license it to
 the project, including the right to relicense it, commercially as well. The CLA bot asks on your pull request, and
 signing is one comment.
