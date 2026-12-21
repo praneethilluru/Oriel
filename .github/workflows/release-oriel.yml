@@ -1,0 +1,152 @@
+name: Release Oriel
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Oriel release version (e.g. 0.3.0)
+        type: string
+        default: "0.3.0"
+  push:
+    tags:
+      - "oriel-v*"
+
+permissions:
+  contents: read
+
+env:
+  ORIEL_VERSION: ${{ inputs.version || '0.3.0' }}
+  CARGO_TERM_COLOR: never
+
+jobs:
+  icons:
+    name: Generate Oriel Brand Assets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/generate_icons.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oriel-brand-icons
+          path: assets/branding/generated/
+
+  windows:
+    name: Windows (${{ matrix.arch }})
+    needs: icons
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+            engine_supported: true
+          - arch: x86
+            target: i686-pc-windows-msvc
+            engine_supported: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oriel-brand-icons
+          path: assets/branding/generated/
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+      - id: ubo
+        if: matrix.engine_supported
+        uses: ./.github/actions/ubo
+        with:
+          out_dir: ${{ runner.temp }}/oriel-ubo
+      - name: Build or document x86 engine status
+        shell: pwsh
+        run: |
+          if ('${{ matrix.engine_supported }}' -eq 'true') {
+            pwsh scripts/packaging/package-windows.ps1 -Arch ${{ matrix.arch }} -Version ${{ env.ORIEL_VERSION }} -UboDir '${{ steps.ubo.outputs.ext_dir }}'
+          } else {
+            Write-Warning "Windows x86 (32-bit) Chromium engine is not provided in scripts/windows/engine/prebuilt.json (x64/arm64 only). See BUILD_MATRIX.md."
+            pwsh scripts/packaging/package-windows.ps1 -Arch x86 -Version ${{ env.ORIEL_VERSION }}
+          }
+      - if: matrix.engine_supported
+        uses: actions/upload-artifact@v4
+        with:
+          name: oriel-windows-${{ matrix.arch }}
+          path: dist/windows/*
+
+  linux:
+    name: Linux (${{ matrix.arch }})
+    needs: icons
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            target: x86_64-unknown-linux-gnu
+            runner: ubuntu-24.04
+          - arch: arm64
+            target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oriel-brand-icons
+          path: assets/branding/generated/
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libxcb1-dev libx11-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libssl-dev pkg-config dpkg
+      - id: ubo
+        uses: ./.github/actions/ubo
+        with:
+          out_dir: ${{ runner.temp }}/oriel-ubo
+      - name: Package Oriel for Linux
+        run: bash scripts/packaging/package-linux.sh --arch ${{ matrix.arch }} --version ${{ env.ORIEL_VERSION }} --ubo-dir "${{ steps.ubo.outputs.ext_dir }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oriel-linux-${{ matrix.arch }}
+          path: dist/linux/*
+
+  macos:
+    name: macOS (${{ matrix.arch }})
+    needs: icons
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+          - arch: x64
+            target: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oriel-brand-icons
+          path: assets/branding/generated/
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+      - id: ubo
+        uses: ./.github/actions/ubo
+        with:
+          out_dir: ${{ runner.temp }}/oriel-ubo
+      - name: Package Oriel for macOS
+        run: bash scripts/packaging/package-macos.sh --arch ${{ matrix.arch }} --version ${{ env.ORIEL_VERSION }} --ubo-dir "${{ steps.ubo.outputs.ext_dir }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oriel-macos-${{ matrix.arch }}
+          path: dist/macos/*
