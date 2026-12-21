@@ -9,8 +9,7 @@ use gpui::{
 pub const ORIEL_AUTHOR: &str = "Praneeth Reddy";
 pub const ORIEL_NAME: &str = "Oriel";
 pub const ORIEL_HOME_URL: &str = "https://oriel.browser";
-pub const ORIEL_LICENSE_SUMMARY: &str =
-    "GPL-3.0 (distributed bundle) · Apache-2.0 (Oriel & Ardia sources)";
+pub const ORIEL_LICENSE_SUMMARY: &str = "GNU General Public License v3.0 (GPL-3.0)";
 pub const ORIEL_THIRD_PARTY_SUMMARY: &str =
     "Chromium (BSD-3-Clause) · Helium (GPL-3.0) · uBlock Origin (GPL-3.0)";
 

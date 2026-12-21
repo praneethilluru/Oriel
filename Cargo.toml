@@ -47,7 +47,7 @@ exclude = ["packages/core-rs"]
 version = "0.3.0"
 edition = "2024"
 authors = ["Praneeth Reddy"]
-license = "Apache-2.0"
+license = "GPL-3.0-only"
 publish = false
 
 [workspace.lints.rust]

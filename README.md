@@ -145,8 +145,6 @@ Original vector masters live in `assets/branding/`:
 
 ## License & Attribution
 
-**Oriel** is authored and maintained by **Praneeth Reddy**.
+**Oriel** is authored and maintained by **Praneeth Reddy** and released under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)**.
 
-- **Distributed browser bundle:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE) — required because the Chromium engine integrates Helium's GPL-3.0 patch series.
-- **Oriel and Ardia first-party source files:** [Apache License 2.0](LICENSE.Apache-2.0).
-- **Upstream base & third-party notices:** Oriel is a fork of `ardia-browser/ardia` (Copyright 2026 Mantra Patel). See [NOTICE](NOTICE) for full attributions including Chromium (BSD-3-Clause), Helium (GPL-3.0), ungoogled-chromium (BSD-3-Clause), uBlock Origin (GPL-3.0), and all other third-party components.
+Oriel is a fork of `ardia-browser/ardia` (Copyright 2026 Mantra Patel). See [NOTICE](NOTICE) for required upstream copyright notices and third-party attributions including Chromium (BSD-3-Clause), Helium (GPL-3.0), ungoogled-chromium (BSD-3-Clause), and uBlock Origin (GPL-3.0).
