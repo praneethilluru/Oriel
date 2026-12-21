@@ -155,8 +155,31 @@ echo "Created standalone macOS bundle: $APP"
 
 if command -v hdiutil >/dev/null 2>&1; then
   DMG="$OUT/Oriel-$VERSION-macos-$ARCH.dmg"
-  rm -f "$DMG"
-  hdiutil create -volname "Oriel" -srcfolder "$APP" -ov -format UDZO "$DMG"
+  DMG_LOG="$OUT/hdiutil-$ARCH.log"
+  DMG_OK=0
+  for attempt in 1 2 3 4 5; do
+    rm -f "$DMG"
+    sync || true
+    status=0
+    hdiutil create -volname "Oriel" -srcfolder "$APP" -ov -format UDZO "$DMG" 2>&1 | tee "$DMG_LOG" || status=${PIPESTATUS[0]}
+    if [[ $status -eq 0 && -f "$DMG" ]]; then
+      DMG_OK=1
+      break
+    fi
+    if [[ $attempt -lt 5 ]] && ([[ $status -eq 16 ]] || grep -qi "Resource busy" "$DMG_LOG"); then
+      echo "hdiutil create hit Resource busy (attempt $attempt/5); retrying in $((attempt * 5))s..." >&2
+      hdiutil detach -force "/Volumes/Oriel" >/dev/null 2>&1 || true
+      sleep $((attempt * 5))
+      continue
+    fi
+    rm -f "$DMG_LOG"
+    exit "$status"
+  done
+  rm -f "$DMG_LOG"
+  if [[ $DMG_OK -ne 1 ]]; then
+    echo "error: hdiutil create failed after 5 attempts" >&2
+    exit 1
+  fi
   echo "Created standalone DMG: $DMG"
 else
   echo "warning: hdiutil not available (run on macOS to package .dmg)" >&2
