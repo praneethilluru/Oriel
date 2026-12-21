@@ -8,7 +8,7 @@ on:
         type: string
         default: "0.3.0"
       from_run_id:
-        description: Optional completed run ID to publish directly to GitHub Releases without rebuilding (e.g. 50736327435)
+        description: Optional completed run ID to publish directly to GitHub Releases without rebuilding
         type: string
         default: ""
   push:
@@ -21,6 +21,7 @@ permissions:
 
 env:
   ORIEL_VERSION: ${{ inputs.version || '0.3.0' }}
+  ORIEL_BUILD: "168"
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -63,16 +64,20 @@ jobs:
         with:
           toolchain: "1.100.0"
           targets: ${{ matrix.target }}
+      - name: Install Inno Setup
+        if: matrix.engine_supported
+        shell: pwsh
+        run: choco install -y innosetup --no-progress
       - id: ubo
         if: matrix.engine_supported
         uses: ./.github/actions/ubo
         with:
           out_dir: ${{ runner.temp }}/oriel-ubo
-      - name: Build or document x86 engine status
+      - name: Build standalone Windows package or report x86 status
         shell: pwsh
         run: |
           if ('${{ matrix.engine_supported }}' -eq 'true') {
-            pwsh scripts/packaging/package-windows.ps1 -Arch ${{ matrix.arch }} -Version ${{ env.ORIEL_VERSION }} -UboDir '${{ steps.ubo.outputs.ext_dir }}'
+            pwsh scripts/packaging/package-windows.ps1 -Arch ${{ matrix.arch }} -Version ${{ env.ORIEL_VERSION }} -Build ${{ env.ORIEL_BUILD }} -UboDir '${{ steps.ubo.outputs.ext_dir }}'
           } else {
             Write-Warning "Windows x86 (32-bit) Chromium engine is not provided in scripts/windows/engine/prebuilt.json (x64/arm64 only). See BUILD_MATRIX.md."
             pwsh scripts/packaging/package-windows.ps1 -Arch x86 -Version ${{ env.ORIEL_VERSION }}
@@ -81,7 +86,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oriel-windows-${{ matrix.arch }}
-          path: dist/windows/*
+          path: |
+            dist/windows/Oriel-Setup-*.exe
+            dist/windows/Oriel-*-full-portable.zip
 
   linux:
     name: Linux (${{ matrix.arch }})
@@ -112,17 +119,21 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
             libxcb1-dev libx11-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
-            libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libssl-dev pkg-config dpkg
+            libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libssl-dev \
+            pkg-config dpkg curl xz-utils
       - id: ubo
         uses: ./.github/actions/ubo
         with:
           out_dir: ${{ runner.temp }}/oriel-ubo
-      - name: Package Oriel for Linux
+      - name: Package standalone Oriel for Linux
         run: bash scripts/packaging/package-linux.sh --arch ${{ matrix.arch }} --version ${{ env.ORIEL_VERSION }} --ubo-dir "${{ steps.ubo.outputs.ext_dir }}"
       - uses: actions/upload-artifact@v4
         with:
           name: oriel-linux-${{ matrix.arch }}
-          path: dist/linux/*
+          path: |
+            dist/linux/*.tar.gz
+            dist/linux/*.deb
+            dist/linux/*.AppImage
 
   macos:
     name: macOS (${{ matrix.arch }})
@@ -150,12 +161,12 @@ jobs:
         uses: ./.github/actions/ubo
         with:
           out_dir: ${{ runner.temp }}/oriel-ubo
-      - name: Package Oriel for macOS
-        run: bash scripts/packaging/package-macos.sh --arch ${{ matrix.arch }} --version ${{ env.ORIEL_VERSION }} --ubo-dir "${{ steps.ubo.outputs.ext_dir }}"
+      - name: Package standalone Oriel for macOS
+        run: bash scripts/packaging/package-macos.sh --arch ${{ matrix.arch }} --version ${{ env.ORIEL_VERSION }} --build ${{ env.ORIEL_BUILD }} --ubo-dir "${{ steps.ubo.outputs.ext_dir }}"
       - uses: actions/upload-artifact@v4
         with:
           name: oriel-macos-${{ matrix.arch }}
-          path: dist/macos/*
+          path: dist/macos/*.dmg
 
   publish-release:
     name: Publish GitHub Release
@@ -203,8 +214,9 @@ jobs:
             - **Command Bar power utilities** (unit conversions, Base64/URL codec, OKLab color preview, UUID v4, `@tabs`/`@history`/`@spaces`/`@commands`)
             - **Instant Link X-Ray**, **Tab Time-Capsule**, **Bloat Budget Guard** (`A+`–`F`), **Clipboard Magic Paste**, **Domain Rules**, **Workspace Snapshots**, **Focus Mode** (`Alt+Shift+F` / `⌥⇧F`), **Quick Scratchpad Drawer**, and **Cross-Platform Encrypted Sync**
 
-            ### Platform Notes
-            - **Windows x64:** Portable package (add standalone Chromium engine installer as needed).
+            ### Standalone Downloads (Full Chromium + Built-in uBlock Origin)
+            - **Windows x64:** `Oriel-Setup-x64.exe` (installer) and `Oriel-${{ env.ORIEL_VERSION }}-windows-x64-full-portable.zip` (portable).
             - **Windows x86 (32-bit):** Not supported — the pinned Chromium `159` engine provides `x64` and `arm64` builds only.
-            - **Linux (`x86_64` / `arm64`) & macOS (`arm64` / `x64`):** Packaged with uBlock Origin `1.77.4-5` bundled.
+            - **Linux (`x86_64` / `arm64`):** `.deb` package and `.tar.gz` archive (plus `.AppImage` when `appimagetool` is present).
+            - **macOS (`arm64` / `x64`):** Signed ad-hoc `.dmg` disk image (on unsigned builds, right-click → Open on first launch or run `xattr -dr com.apple.quarantine /Applications/Oriel.app`).
           files: release-assets/*

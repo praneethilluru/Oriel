@@ -2,7 +2,9 @@ param(
     [ValidateSet("x64", "arm64", "x86")]
     [string]$Arch = "x64",
     [string]$Version = "0.3.0",
+    [int]$Build = 168,
     [string]$OutDir = "dist\windows",
+    [string]$EngineDir = "",
     [string]$UboDir = "",
     [switch]$AllowLauncherOnly
 )
@@ -10,7 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $IconPath = Join-Path $RepoRoot "assets\branding\generated\windows\oriel.ico"
-$OutPath = Join-Path $RepoRoot $OutDir
+$OutPath = if ([System.IO.Path]::IsPathRooted($OutDir)) { $OutDir } else { Join-Path $RepoRoot $OutDir }
 New-Item -ItemType Directory -Force -Path $OutPath | Out-Null
 
 if ($Arch -eq "x86") {
@@ -32,34 +34,80 @@ if ($Arch -eq "x86") {
 $Target = if ($Arch -eq "arm64") { "aarch64-pc-windows-msvc" } else { "x86_64-pc-windows-msvc" }
 $AllowedInno = if ($Arch -eq "arm64") { "arm64" } else { "x64compatible" }
 
-if (-not (Test-Path $IconPath)) {
+if (-not (Test-Path -LiteralPath $IconPath)) {
     node (Join-Path $RepoRoot "scripts\generate_icons.mjs")
+}
+
+$PrebuiltJson = Get-Content -Raw (Join-Path $RepoRoot "scripts\windows\engine\prebuilt.json") | ConvertFrom-Json
+$EngineRelease = $PrebuiltJson.release
+$EngineMeta = $PrebuiltJson.$Arch
+if (-not $EngineMeta) {
+    throw "No prebuilt Windows engine entry for arch '$Arch' in scripts/windows/engine/prebuilt.json"
+}
+
+$ResolvedEngine = ""
+if ($EngineDir -and (Test-Path -LiteralPath (Join-Path $EngineDir "chrome.exe") -PathType Leaf)) {
+    $ResolvedEngine = (Resolve-Path -LiteralPath $EngineDir).Path
+    Write-Host "Using provided Windows Chromium engine at $ResolvedEngine"
+} else {
+    $EngineCache = Join-Path $OutPath "engine-$Arch"
+    if (-not (Test-Path -LiteralPath (Join-Path $EngineCache "chrome.exe") -PathType Leaf)) {
+        $AssetZip = Join-Path $OutPath $EngineMeta.asset
+        if (-not (Test-Path -LiteralPath $AssetZip -PathType Leaf)) {
+            $EngineUrl = "https://github.com/ardia-browser/ardia/releases/download/$EngineRelease/$($EngineMeta.asset)"
+            Write-Host "Downloading prebuilt Chromium engine ($Arch): $EngineUrl"
+            & curl.exe -fL --retry 3 --progress-bar -o $AssetZip $EngineUrl
+            if ($LASTEXITCODE -ne 0) {
+                throw "Failed to download Windows Chromium engine from $EngineUrl"
+            }
+        }
+        $ActualHash = (Get-FileHash -LiteralPath $AssetZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($ActualHash -ne $EngineMeta.sha256.ToLowerInvariant()) {
+            Remove-Item -Force -ErrorAction SilentlyContinue $AssetZip
+            throw "SHA-256 mismatch for $($EngineMeta.asset): got $ActualHash, expected $($EngineMeta.sha256)"
+        }
+        Write-Host "Verified SHA-256 for $($EngineMeta.asset)"
+        $UnpackTmp = Join-Path $OutPath "engine-unpack-$Arch"
+        if (Test-Path -LiteralPath $UnpackTmp) { Remove-Item -Recurse -Force $UnpackTmp }
+        New-Item -ItemType Directory -Force -Path $UnpackTmp | Out-Null
+        & tar.exe -xf $AssetZip -C $UnpackTmp
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to unpack $AssetZip"
+        }
+        $FoundExe = Get-ChildItem -LiteralPath $UnpackTmp -Recurse -Filter "chrome.exe" -File | Select-Object -First 1
+        if (-not $FoundExe) {
+            throw "Unpacked engine archive $AssetZip does not contain chrome.exe"
+        }
+        if (Test-Path -LiteralPath $EngineCache) { Remove-Item -Recurse -Force $EngineCache }
+        Move-Item -LiteralPath $FoundExe.Directory.FullName -Destination $EngineCache
+        if (Test-Path -LiteralPath $UnpackTmp) { Remove-Item -Recurse -Force $UnpackTmp }
+    }
+    $ResolvedEngine = (Resolve-Path -LiteralPath $EngineCache).Path
+    Write-Host "Using cached Windows Chromium engine at $ResolvedEngine"
 }
 
 Push-Location $RepoRoot
 try {
     $env:ARDIA_RELEASE_VERSION = $Version
     cargo build --locked --release -p ardia-app-host --target $Target
+    if ($LASTEXITCODE -ne 0) {
+        throw "cargo build failed for ardia-app-host ($Target)"
+    }
 } finally {
     Pop-Location
 }
 
-$Stage = Join-Path $OutPath "stage-$Arch"
-if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
-New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-
 $BuiltDll = Join-Path $RepoRoot "target\$Target\release\ardia_app_host.dll"
-if (Test-Path $BuiltDll) {
-    Copy-Item -Force $BuiltDll (Join-Path $Stage "ArdiaApp.dll")
+if (-not (Test-Path -LiteralPath $BuiltDll -PathType Leaf)) {
+    throw "Expected DLL not found at $BuiltDll"
 }
-Copy-Item -Force $IconPath (Join-Path $Stage "oriel.ico")
 
-$ResolvedUbo = if ($UboDir -and (Test-Path $UboDir)) {
-    $UboDir
+$ResolvedUbo = if ($UboDir -and (Test-Path -LiteralPath (Join-Path $UboDir "manifest.json") -PathType Leaf)) {
+    (Resolve-Path -LiteralPath $UboDir).Path
 } else {
     Join-Path $RepoRoot "packages\ardiacore\vendor\ubo\ext"
 }
-if (-not (Test-Path $ResolvedUbo)) {
+if (-not (Test-Path -LiteralPath (Join-Path $ResolvedUbo "manifest.json") -PathType Leaf)) {
     Write-Host "Fetching built-in uBlock Origin via crates/ardia-app/resources/ubo.sh..."
     $Bash = Get-Command bash -ErrorAction SilentlyContinue
     if ($Bash) {
@@ -70,25 +118,51 @@ if (-not (Test-Path $ResolvedUbo)) {
         $ResolvedUbo = Join-Path $UboVendor "ubo\ext"
     }
 }
-if (Test-Path $ResolvedUbo) {
-    $UboDst = Join-Path $Stage "resources\extensions\ublock-origin"
-    New-Item -ItemType Directory -Force -Path $UboDst | Out-Null
-    Copy-Item -Recurse -Force (Join-Path $ResolvedUbo "*") $UboDst
-    Write-Host "Bundled built-in uBlock Origin from $ResolvedUbo"
-} else {
-    Write-Warning "Built-in uBlock Origin not prepared at $ResolvedUbo. Run 'UBO_VENDOR_DIR=packages/ardiacore/vendor bash crates/ardia-app/resources/ubo.sh' before packaging to bundle uBlock Origin 1.77.4-5."
+if (-not (Test-Path -LiteralPath (Join-Path $ResolvedUbo "manifest.json") -PathType Leaf)) {
+    throw "Built-in uBlock Origin directory missing at $ResolvedUbo"
 }
 
-$ZipPath = Join-Path $OutPath "Oriel-$Version-windows-$Arch-portable.zip"
-if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
-Compress-Archive -Path (Join-Path $Stage "*") -DestinationPath $ZipPath
-Write-Host "Created portable package: $ZipPath"
+$AppOut = Join-Path $OutPath "Oriel-$Arch"
+if (Test-Path -LiteralPath $AppOut) { Remove-Item -Recurse -Force $AppOut }
 
-$Iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+$AssembleScript = Join-Path $RepoRoot "scripts\windows\assemble-gpui.ps1"
+$global:LASTEXITCODE = 0
+& $AssembleScript `
+    -Engine $ResolvedEngine `
+    -AppDll $BuiltDll `
+    -Out $AppOut `
+    -UboDir $ResolvedUbo `
+    -LauncherName "Ardia.exe" `
+    -Version $Version `
+    -Build $Build `
+    -AppIcon $IconPath
+Copy-Item -Force $IconPath (Join-Path $AppOut "oriel.ico")
+
+$FullZipPath = Join-Path $OutPath "Oriel-$Version-windows-$Arch-full-portable.zip"
+if (Test-Path -LiteralPath $FullZipPath) { Remove-Item -Force $FullZipPath }
+Write-Host "Creating full standalone portable archive: $FullZipPath"
+& tar.exe -a -cf $FullZipPath -C $AppOut .
+if ($LASTEXITCODE -ne 0) {
+    Compress-Archive -Path (Join-Path $AppOut "*") -DestinationPath $FullZipPath
+}
+Write-Host "Created full portable package: $FullZipPath"
+
+$IsccCandidates = @(
+    (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
+    (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe")
+) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+
+$Iscc = $IsccCandidates | Select-Object -First 1
 if ($Iscc) {
     $Iss = Join-Path $RepoRoot "scripts\windows\installer\Ardia.iss"
-    & $Iscc.Source "/DVersion=$Version" "/DCpu=$Arch" "/DAllowed=$AllowedInno" "/DSource=$Stage" "/DIcon=$IconPath" "/DOut=$OutPath" $Iss
-    Write-Host "Created installer in $OutPath"
+    Write-Host "Building installer with Inno Setup: $Iscc"
+    & $Iscc "/DVersion=$Version" "/DCpu=$Arch" "/DAllowed=$AllowedInno" "/DSource=$AppOut" "/DIcon=$IconPath" "/DOut=$OutPath" $Iss
+    if ($LASTEXITCODE -ne 0) {
+        throw "ISCC.exe failed with exit code $LASTEXITCODE"
+    }
+    Write-Host "Created installer: $(Join-Path $OutPath "Oriel-Setup-$Arch.exe")"
 } else {
-    Write-Warning "ISCC.exe (Inno Setup) not found; portable .zip created. Install Inno Setup 6.7+ to produce Oriel-Setup-$Arch.exe."
+    Write-Warning "ISCC.exe (Inno Setup) not found; full portable .zip created. Install Inno Setup 6.7+ to produce Oriel-Setup-$Arch.exe."
 }
