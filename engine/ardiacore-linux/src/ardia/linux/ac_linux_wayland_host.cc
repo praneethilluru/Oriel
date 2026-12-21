@@ -127,9 +127,9 @@ void* EngineWaylandDisplay() {
 }
 
 std::optional<WaylandHostWindow> WaylandHostFromSurface(
-    const OrielEngineWindowSurface* surface) {
-  if (!surface || surface->kind != ORIEL_ENGINE_SURFACE_WAYLAND ||
-      surface->size < sizeof(OrielEngineWindowSurface) ||
+    const ArdiaEngineWindowSurface* surface) {
+  if (!surface || surface->kind != ARDIA_ENGINE_SURFACE_WAYLAND ||
+      surface->size < sizeof(ArdiaEngineWindowSurface) ||
       !surface->nativeSurface || !surface->nativeShellSurface ||
       surface->windowHandle !=
           static_cast<uint64_t>(reinterpret_cast<uintptr_t>(surface->nativeSurface))) {

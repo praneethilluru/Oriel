@@ -56,8 +56,8 @@ void LinuxDisplayInfo::EnsureInitialized() {
     return;
   }
   initialized_ = true;
-  display_.size = sizeof(OrielEngineDisplay);
-  display_.kind = ORIEL_ENGINE_SURFACE_NONE;
+  display_.size = sizeof(ArdiaEngineDisplay);
+  display_.kind = ARDIA_ENGINE_SURFACE_NONE;
   display_.name = "";
   display_.nativeDisplay = nullptr;
 
@@ -66,7 +66,7 @@ void LinuxDisplayInfo::EnsureInitialized() {
   const auto env = base::Environment::Create();
 
   if (platform == "x11") {
-    display_.kind = ORIEL_ENGINE_SURFACE_X11;
+    display_.kind = ARDIA_ENGINE_SURFACE_X11;
 #if BUILDFLAG(SUPPORTS_OZONE_X11)
     if (x11::Connection* connection = ActiveX11Connection()) {
       name_ = connection->DisplayString();
@@ -80,7 +80,7 @@ void LinuxDisplayInfo::EnsureInitialized() {
   }
 
   if (platform == "wayland") {
-    display_.kind = ORIEL_ENGINE_SURFACE_WAYLAND;
+    display_.kind = ARDIA_ENGINE_SURFACE_WAYLAND;
     name_ = env->GetVar("WAYLAND_DISPLAY").value_or("");
     display_.name = name_.c_str();
     display_.nativeDisplay = EngineWaylandDisplay();
@@ -88,7 +88,7 @@ void LinuxDisplayInfo::EnsureInitialized() {
   }
 }
 
-const OrielEngineDisplay* LinuxDisplayInfo::Get() {
+const ArdiaEngineDisplay* LinuxDisplayInfo::Get() {
   EnsureInitialized();
   return &display_;
 }

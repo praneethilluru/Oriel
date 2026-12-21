@@ -401,7 +401,7 @@ mod tests {
     #[test]
     fn desktop_apps_never_look_for_an_engine_library() {
         assert!(candidates(Platform::Linux, &env("/opt/ardia/ardia")).is_empty());
-        let mut windows_env = env("/c/Program Files/Ardia/Oriel.exe");
+        let mut windows_env = env("/c/Program Files/Ardia/Ardia.exe");
         windows_env.override_path = Some(PathBuf::from("/d/engine/ardiacore.dll"));
         assert!(candidates(Platform::Windows, &windows_env).is_empty());
     }

@@ -35,7 +35,7 @@ inline constexpr size_t kInstallerStemDigits = 16;
 
 inline constexpr wchar_t kVerifierName[] = L"ardia-update-verify.exe";
 inline constexpr wchar_t kKeyName[] = L"windows-update.pem";
-inline constexpr wchar_t kBuildFileName[] = L"Oriel.build.json";
+inline constexpr wchar_t kBuildFileName[] = L"Ardia.build.json";
 inline constexpr wchar_t kUninstallerName[] = L"unins000.exe";
 inline constexpr wchar_t kUpdatesFolder[] = L"Updates";
 inline constexpr wchar_t kManifestFileName[] = L"windows-update.json";

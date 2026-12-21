@@ -16,7 +16,7 @@ BEGIN
       VALUE "FileVersion", "0.3.0"
       VALUE "InternalName", "oriel"
       VALUE "LegalCopyright", "Copyright 2026 Praneeth Reddy (GPL-3.0). See NOTICE for attributions."
-      VALUE "OriginalFilename", "OrielApp.dll"
+      VALUE "OriginalFilename", "ArdiaApp.dll"
       VALUE "ProductName", "Oriel"
       VALUE "ProductVersion", "0.3.0"
     END

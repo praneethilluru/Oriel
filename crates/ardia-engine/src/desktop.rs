@@ -28,12 +28,12 @@ use crate::types::wire_u64;
 use crate::types::*;
 
 pub use crate::engine_api::{
-    ORIEL_ENGINE_API_VERSION, OrielEngineApi, HostCallFn, SetSinkFn, TestGateFn,
+    ARDIA_ENGINE_API_VERSION, ArdiaEngineApi, HostCallFn, SetSinkFn, TestGateFn,
 };
 use crate::engine_api::{
-    ORIEL_ENGINE_ERROR_BAD_ARGUMENT, ORIEL_ENGINE_ERROR_STOPPING, ORIEL_ENGINE_ERROR_UNSUPPORTED,
-    ORIEL_ENGINE_ERROR_WRONG_THREAD, ORIEL_ENGINE_OK, ORIEL_ENGINE_SURFACE_WIN32,
-    ORIEL_ENGINE_SURFACE_X11, OrielEngineWindowSurface, resolve_wayland_shell,
+    ARDIA_ENGINE_ERROR_BAD_ARGUMENT, ARDIA_ENGINE_ERROR_STOPPING, ARDIA_ENGINE_ERROR_UNSUPPORTED,
+    ARDIA_ENGINE_ERROR_WRONG_THREAD, ARDIA_ENGINE_OK, ARDIA_ENGINE_SURFACE_WIN32,
+    ARDIA_ENGINE_SURFACE_X11, ArdiaEngineWindowSurface, resolve_wayland_shell,
 };
 
 #[cfg(windows)]
@@ -171,13 +171,13 @@ fn hidden_parent_of(answer: &Value) -> EngineResult<u64> {
 
 pub fn surface_status(status: i32) -> EngineResult<()> {
     match status {
-        ORIEL_ENGINE_OK => Ok(()),
-        ORIEL_ENGINE_ERROR_UNSUPPORTED => Err(EngineError::Unsupported("attach this window")),
-        ORIEL_ENGINE_ERROR_BAD_ARGUMENT => Err(EngineError::bad_argument(
+        ARDIA_ENGINE_OK => Ok(()),
+        ARDIA_ENGINE_ERROR_UNSUPPORTED => Err(EngineError::Unsupported("attach this window")),
+        ARDIA_ENGINE_ERROR_BAD_ARGUMENT => Err(EngineError::bad_argument(
             "the engine refused that window surface",
         )),
-        ORIEL_ENGINE_ERROR_WRONG_THREAD => Err(EngineError::WrongThread),
-        ORIEL_ENGINE_ERROR_STOPPING => Err(EngineError::NotStarted),
+        ARDIA_ENGINE_ERROR_WRONG_THREAD => Err(EngineError::WrongThread),
+        ARDIA_ENGINE_ERROR_STOPPING => Err(EngineError::NotStarted),
         other => Err(EngineError::failed(format!(
             "attaching the window failed with status {other}"
         ))),
@@ -357,7 +357,7 @@ impl NativeLink {
 }
 
 pub struct ApiTransport {
-    api: OrielEngineApi,
+    api: ArdiaEngineApi,
     backend: EngineBackend,
     link: NativeLink,
     instance: u64,
@@ -407,8 +407,8 @@ fn close_late_open(host_call: HostCallFn, owner: ThreadId, args: &Value, window:
 
 impl ApiTransport {
     #[allow(clippy::missing_safety_doc)]
-    pub unsafe fn new(api: *const OrielEngineApi, backend: EngineBackend) -> EngineResult<Self> {
-        let api = unsafe { OrielEngineApi::read(api) }?;
+    pub unsafe fn new(api: *const ArdiaEngineApi, backend: EngineBackend) -> EngineResult<Self> {
+        let api = unsafe { ArdiaEngineApi::read(api) }?;
         let (Some(set_sink), Some(_), Some(_)) =
             (api.set_event_sink, api.host_call, api.engine_call)
         else {
@@ -608,12 +608,12 @@ impl DesktopTransport for ApiTransport {
                 let shell = resolve_wayland_shell(window_handle).ok_or_else(|| {
                     EngineError::bad_argument("the Wayland window has no xdg_surface to host pages")
                 })?;
-                OrielEngineWindowSurface::wayland(display, shell)
+                ArdiaEngineWindowSurface::wayland(display, shell)
             }
             (EngineBackend::Linux, None) => {
-                OrielEngineWindowSurface::new(ORIEL_ENGINE_SURFACE_X11, window_handle)
+                ArdiaEngineWindowSurface::new(ARDIA_ENGINE_SURFACE_X11, window_handle)
             }
-            _ => OrielEngineWindowSurface::new(ORIEL_ENGINE_SURFACE_WIN32, window_handle),
+            _ => ArdiaEngineWindowSurface::new(ARDIA_ENGINE_SURFACE_WIN32, window_handle),
         };
         let status = catch_unwind(AssertUnwindSafe(|| unsafe { attach(&surface) }))
             .map_err(|_| EngineError::failed("the engine failed while attaching the window"))?;
@@ -6725,8 +6725,8 @@ mod tests {
         );
         let _attached = ATTACHING.lock();
         let good = table(
-            ORIEL_ENGINE_API_VERSION,
-            std::mem::size_of::<OrielEngineApi>() as u32,
+            ARDIA_ENGINE_API_VERSION,
+            std::mem::size_of::<ArdiaEngineApi>() as u32,
             Some(table_host),
         );
         let transport = unsafe { ApiTransport::new(good, EngineBackend::Linux) }.unwrap();
@@ -6878,13 +6878,13 @@ mod tests {
     #[test]
     fn teardown_cancels_the_transports_service_waiters_and_ignores_late_replies() {
         let _attached = ATTACHING.lock();
-        let table = Box::leak(Box::new(OrielEngineApi {
-            version: ORIEL_ENGINE_API_VERSION,
-            size: std::mem::size_of::<OrielEngineApi>() as u32,
+        let table = Box::leak(Box::new(ArdiaEngineApi {
+            version: ARDIA_ENGINE_API_VERSION,
+            size: std::mem::size_of::<ArdiaEngineApi>() as u32,
             set_event_sink: Some(held_sink),
             host_call: Some(held_host),
             engine_call: Some(held_engine),
-            ..OrielEngineApi::EMPTY
+            ..ArdiaEngineApi::EMPTY
         }));
         let transport = unsafe { ApiTransport::new(table, EngineBackend::Linux) }.unwrap();
         let engine = DesktopEngine::new(transport).unwrap();
@@ -6961,14 +6961,14 @@ mod tests {
     #[test]
     fn teardown_drains_unanswered_host_calls_and_closes_late_opens() {
         let _attached = ATTACHING.lock();
-        let table = Box::leak(Box::new(OrielEngineApi {
-            version: ORIEL_ENGINE_API_VERSION,
-            size: std::mem::size_of::<OrielEngineApi>() as u32,
+        let table = Box::leak(Box::new(ArdiaEngineApi {
+            version: ARDIA_ENGINE_API_VERSION,
+            size: std::mem::size_of::<ArdiaEngineApi>() as u32,
             set_event_sink: Some(held_sink),
             host_call: Some(held_host),
             engine_call: Some(table_engine),
             test_gate_refusal: None,
-            ..OrielEngineApi::EMPTY
+            ..ArdiaEngineApi::EMPTY
         }));
         let transport = unsafe { ApiTransport::new(table, EngineBackend::Linux) }.unwrap();
         let engine = DesktopEngine::new(transport).unwrap();
@@ -7047,14 +7047,14 @@ mod tests {
         *HIDDEN_PARENT_ANSWER.lock() = hidden_parent_answer;
         *SET_AUTOMATION_ANSWER.lock() = "{\"ok\":true}";
         HIDDEN_CALLS.lock().clear();
-        let table = Box::leak(Box::new(OrielEngineApi {
-            version: ORIEL_ENGINE_API_VERSION,
-            size: std::mem::size_of::<OrielEngineApi>() as u32,
+        let table = Box::leak(Box::new(ArdiaEngineApi {
+            version: ARDIA_ENGINE_API_VERSION,
+            size: std::mem::size_of::<ArdiaEngineApi>() as u32,
             set_event_sink: Some(held_sink),
             host_call: Some(linux_host),
             engine_call: Some(table_engine),
             test_gate_refusal: None,
-            ..OrielEngineApi::EMPTY
+            ..ArdiaEngineApi::EMPTY
         }));
         let transport = unsafe { ApiTransport::new(table, EngineBackend::Linux) }.unwrap();
         let engine = DesktopEngine::new(transport).unwrap();
@@ -7331,22 +7331,22 @@ mod tests {
         unsafe { reply(context, answer.as_ptr()) };
     }
 
-    fn table(version: u32, size: u32, host_call: Option<HostCallFn>) -> &'static OrielEngineApi {
-        Box::leak(Box::new(OrielEngineApi {
+    fn table(version: u32, size: u32, host_call: Option<HostCallFn>) -> &'static ArdiaEngineApi {
+        Box::leak(Box::new(ArdiaEngineApi {
             version,
             size,
             set_event_sink: Some(table_sink),
             host_call,
             engine_call: Some(table_engine),
             test_gate_refusal: None,
-            ..OrielEngineApi::EMPTY
+            ..ArdiaEngineApi::EMPTY
         }))
     }
 
     #[test]
     fn api_tables_are_checked_attached_once_and_driven() {
         let _attached = ATTACHING.lock();
-        let size = std::mem::size_of::<OrielEngineApi>() as u32;
+        let size = std::mem::size_of::<ArdiaEngineApi>() as u32;
         assert!(
             unsafe { ApiTransport::new(table(0, size, Some(table_host)), EngineBackend::Windows) }
                 .is_err()
@@ -7370,20 +7370,20 @@ mod tests {
             size: u32,
         }
         let short = Box::leak(Box::new(ShortTable {
-            version: ORIEL_ENGINE_API_VERSION,
+            version: ARDIA_ENGINE_API_VERSION,
             size: 8,
         }));
         assert!(
             unsafe {
                 ApiTransport::new(
-                    (short as *const ShortTable).cast::<OrielEngineApi>(),
+                    (short as *const ShortTable).cast::<ArdiaEngineApi>(),
                     EngineBackend::Windows,
                 )
             }
             .is_err(),
             "an older, shorter table is refused from its prefix alone"
         );
-        let good = table(ORIEL_ENGINE_API_VERSION, size, Some(table_host));
+        let good = table(ARDIA_ENGINE_API_VERSION, size, Some(table_host));
         let transport = unsafe { ApiTransport::new(good, EngineBackend::Windows) }.unwrap();
         assert!(transport.speaks_v2());
         assert_eq!(transport.test_gate_refusal(), None);

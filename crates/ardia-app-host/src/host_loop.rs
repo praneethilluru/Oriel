@@ -11,8 +11,8 @@ use std::thread::ThreadId;
 use std::time::Duration;
 
 use ardia_engine::engine_api::{
-    ORIEL_ENGINE_FD_READABLE, ORIEL_ENGINE_FD_WRITABLE, ORIEL_ENGINE_OK,
-    ORIEL_ENGINE_SURFACE_WAYLAND, ORIEL_ENGINE_SURFACE_X11, OrielEngineApi, OrielEngineDisplay,
+    ARDIA_ENGINE_FD_READABLE, ARDIA_ENGINE_FD_WRITABLE, ARDIA_ENGINE_OK,
+    ARDIA_ENGINE_SURFACE_WAYLAND, ARDIA_ENGINE_SURFACE_X11, ArdiaEngineApi, ArdiaEngineDisplay,
     DetachWindowFn, HostCallFn, PostTaskFn, SetDisplayDispatchFn, UnwatchFdFn, WatchFdFn,
 };
 use gpui_platform::{
@@ -280,15 +280,15 @@ unsafe extern "C" fn fd_ready(context: *mut c_void, _fd: i32, _ready: u32) {
 fn interest_bits(interest: FdInterest) -> u32 {
     let mut bits = 0;
     if interest.readable {
-        bits |= ORIEL_ENGINE_FD_READABLE;
+        bits |= ARDIA_ENGINE_FD_READABLE;
     }
     if interest.writable {
-        bits |= ORIEL_ENGINE_FD_WRITABLE;
+        bits |= ARDIA_ENGINE_FD_WRITABLE;
     }
     bits
 }
 
-fn check_display(table: &OrielEngineApi) -> anyhow::Result<Option<HostWaylandDisplay>> {
+fn check_display(table: &ArdiaEngineApi) -> anyhow::Result<Option<HostWaylandDisplay>> {
     let Some(display) = table.display else {
         return Ok(None);
     };
@@ -297,11 +297,11 @@ fn check_display(table: &OrielEngineApi) -> anyhow::Result<Option<HostWaylandDis
         return Ok(None);
     }
     let size = unsafe { display.cast::<u32>().read() } as usize;
-    if size < offset_of!(OrielEngineDisplay, name) {
+    if size < offset_of!(ArdiaEngineDisplay, name) {
         return Ok(None);
     }
     let kind = unsafe { (*display).kind };
-    if kind == ORIEL_ENGINE_SURFACE_WAYLAND {
+    if kind == ARDIA_ENGINE_SURFACE_WAYLAND {
         let native = table.wayland_display().and_then(NonNull::new);
         anyhow::ensure!(
             native.is_some() && table.set_display_dispatch.is_some(),
@@ -309,7 +309,7 @@ fn check_display(table: &OrielEngineApi) -> anyhow::Result<Option<HostWaylandDis
         );
         return Ok(native.map(|display| unsafe { HostWaylandDisplay::new(display) }));
     }
-    if kind != ORIEL_ENGINE_SURFACE_X11 || size < offset_of!(OrielEngineDisplay, native_display) {
+    if kind != ARDIA_ENGINE_SURFACE_X11 || size < offset_of!(ArdiaEngineDisplay, native_display) {
         return Ok(None);
     }
     let name = unsafe { (*display).name };
@@ -338,7 +338,7 @@ pub struct TableLoop {
 }
 
 impl TableLoop {
-    pub fn from_table(table: &OrielEngineApi) -> anyhow::Result<Rc<Self>> {
+    pub fn from_table(table: &ArdiaEngineApi) -> anyhow::Result<Rc<Self>> {
         let (Some(post_task), Some(watch_fd), Some(unwatch_fd)) =
             (table.post_task, table.watch_fd, table.unwatch_fd)
         else {
@@ -486,7 +486,7 @@ impl HostLoop for TableLoop {
         });
         let micros = u64::try_from(delay.as_micros()).unwrap_or(u64::MAX);
         let status = unsafe { (self.post_task)(micros, run_task, context(id)) };
-        if status != ORIEL_ENGINE_OK {
+        if status != ARDIA_ENGINE_OK {
             let refused = REGISTRY.with_borrow_mut(|registry| registry.tasks.remove(&id));
             drop(refused);
         }

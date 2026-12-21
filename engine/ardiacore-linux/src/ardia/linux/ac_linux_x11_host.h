@@ -27,7 +27,7 @@ class LinuxDisplayInfo {
   LinuxDisplayInfo& operator=(const LinuxDisplayInfo&) = delete;
   ~LinuxDisplayInfo();
 
-  const OrielEngineDisplay* Get();
+  const ArdiaEngineDisplay* Get();
   uint32_t Kind();
 
  private:
@@ -35,7 +35,7 @@ class LinuxDisplayInfo {
 
   bool initialized_ = false;
   std::string name_;
-  OrielEngineDisplay display_ = {};
+  ArdiaEngineDisplay display_ = {};
 };
 
 bool IsRunningOnX11();

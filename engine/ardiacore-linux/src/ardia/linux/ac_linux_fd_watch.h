@@ -18,7 +18,7 @@ class LinuxFdWatchRegistry {
 
   uint64_t Watch(int32_t fd,
                  uint32_t interest,
-                 OrielEngineFdReady ready,
+                 ArdiaEngineFdReady ready,
                  void* context);
   void Unwatch(uint64_t watch_id);
   void StopAll();

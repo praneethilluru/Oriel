@@ -30,7 +30,7 @@ struct WaylandHooks {
 bool IsRunningOnWayland();
 void* EngineWaylandDisplay();
 std::optional<WaylandHostWindow> WaylandHostFromSurface(
-    const OrielEngineWindowSurface* surface);
+    const ArdiaEngineWindowSurface* surface);
 void RememberWaylandHost(uint64_t handle, const WaylandHostWindow& host);
 void WaylandTabDrag(uint64_t handle,
                     uint64_t origin,

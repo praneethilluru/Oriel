@@ -18,7 +18,7 @@ struct ReadState {
   bool drain = true;
 };
 
-void ORIEL_CALL OnReadable(void* ctx, int32_t fd, uint32_t ready) {
+void ARDIA_CALL OnReadable(void* ctx, int32_t fd, uint32_t ready) {
   auto* state = static_cast<ReadState*>(ctx);
   state->calls += 1;
   state->last_bits = ready;
@@ -35,7 +35,7 @@ struct WriteState {
   uint32_t last_bits = 0;
 };
 
-void ORIEL_CALL OnWritable(void* ctx, int32_t, uint32_t ready) {
+void ARDIA_CALL OnWritable(void* ctx, int32_t, uint32_t ready) {
   auto* state = static_cast<WriteState*>(ctx);
   state->calls += 1;
   state->last_bits = ready;
@@ -47,7 +47,7 @@ struct UnwatchState {
   int calls = 0;
 };
 
-void ORIEL_CALL OnUnwatchSelf(void* ctx, int32_t, uint32_t) {
+void ARDIA_CALL OnUnwatchSelf(void* ctx, int32_t, uint32_t) {
   auto* state = static_cast<UnwatchState*>(ctx);
   state->calls += 1;
   state->registry->Unwatch(state->id);
@@ -58,7 +58,7 @@ struct StopAllState {
   int calls = 0;
 };
 
-void ORIEL_CALL OnStopAll(void* ctx, int32_t, uint32_t) {
+void ARDIA_CALL OnStopAll(void* ctx, int32_t, uint32_t) {
   auto* state = static_cast<StopAllState*>(ctx);
   state->calls += 1;
   state->registry->StopAll();
@@ -77,13 +77,13 @@ void TestReadableWritableAndHup(GMainContext* context) {
   assert(::pipe(fds) == 0);
 
   LinuxFdWatchRegistry registry;
-  assert(registry.Watch(-1, ORIEL_ENGINE_FD_READABLE, &OnReadable, nullptr) == 0);
+  assert(registry.Watch(-1, ARDIA_ENGINE_FD_READABLE, &OnReadable, nullptr) == 0);
   assert(registry.Watch(fds[0], 0, &OnReadable, nullptr) == 0);
-  assert(registry.Watch(fds[0], ORIEL_ENGINE_FD_READABLE, nullptr, nullptr) == 0);
+  assert(registry.Watch(fds[0], ARDIA_ENGINE_FD_READABLE, nullptr, nullptr) == 0);
 
   ReadState read_state;
   const uint64_t read_id = registry.Watch(
-      fds[0], ORIEL_ENGINE_FD_READABLE, &OnReadable, &read_state);
+      fds[0], ARDIA_ENGINE_FD_READABLE, &OnReadable, &read_state);
   assert(read_id != 0);
   assert(registry.Count() == 1);
 
@@ -95,7 +95,7 @@ void TestReadableWritableAndHup(GMainContext* context) {
   PumpContext(context, 4);
   assert(read_state.calls == 1);
   assert(read_state.last_fd == fds[0]);
-  assert((read_state.last_bits & ORIEL_ENGINE_FD_READABLE) != 0);
+  assert((read_state.last_bits & ARDIA_ENGINE_FD_READABLE) != 0);
 
   assert(::write(fds[1], &msg, 1) == 1);
   PumpContext(context, 4);
@@ -103,11 +103,11 @@ void TestReadableWritableAndHup(GMainContext* context) {
 
   WriteState write_state;
   const uint64_t write_id = registry.Watch(
-      fds[1], ORIEL_ENGINE_FD_WRITABLE, &OnWritable, &write_state);
+      fds[1], ARDIA_ENGINE_FD_WRITABLE, &OnWritable, &write_state);
   assert(write_id != 0);
   PumpContext(context, 1);
   assert(write_state.calls == 1);
-  assert((write_state.last_bits & ORIEL_ENGINE_FD_WRITABLE) != 0);
+  assert((write_state.last_bits & ARDIA_ENGINE_FD_WRITABLE) != 0);
   registry.Unwatch(write_id);
 
   read_state.drain = false;
@@ -115,7 +115,7 @@ void TestReadableWritableAndHup(GMainContext* context) {
   fds[1] = -1;
   PumpContext(context, 1);
   assert(read_state.calls == 3);
-  assert(read_state.last_bits == ORIEL_ENGINE_FD_READABLE);
+  assert(read_state.last_bits == ARDIA_ENGINE_FD_READABLE);
 
   registry.Unwatch(read_id);
   assert(registry.Count() == 0);
@@ -132,7 +132,7 @@ void TestCallbackUnwatch(GMainContext* context) {
   UnwatchState state;
   state.registry = &registry;
   state.id = registry.Watch(
-      fds[0], ORIEL_ENGINE_FD_READABLE, &OnUnwatchSelf, &state);
+      fds[0], ARDIA_ENGINE_FD_READABLE, &OnUnwatchSelf, &state);
   assert(state.id != 0);
 
   PumpContext(context, 4);
@@ -158,9 +158,9 @@ void TestCallbackStopAll(GMainContext* context) {
   LinuxFdWatchRegistry registry;
   StopAllState state;
   state.registry = &registry;
-  assert(registry.Watch(pipe_a[0], ORIEL_ENGINE_FD_READABLE, &OnStopAll,
+  assert(registry.Watch(pipe_a[0], ARDIA_ENGINE_FD_READABLE, &OnStopAll,
                         &state) != 0);
-  assert(registry.Watch(pipe_b[0], ORIEL_ENGINE_FD_READABLE, &OnStopAll,
+  assert(registry.Watch(pipe_b[0], ARDIA_ENGINE_FD_READABLE, &OnStopAll,
                         &state) != 0);
   assert(registry.Count() == 2);
 

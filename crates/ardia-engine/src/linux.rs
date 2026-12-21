@@ -1,4 +1,4 @@
-use crate::desktop::{ApiTransport, OrielEngineApi, DesktopEngine};
+use crate::desktop::{ApiTransport, ArdiaEngineApi, DesktopEngine};
 use crate::error::{EngineError, EngineResult};
 use crate::types::EngineBackend;
 
@@ -9,7 +9,7 @@ pub fn on_main_thread() -> bool {
 }
 
 #[allow(clippy::missing_safety_doc)]
-pub unsafe fn from_api(api: *const OrielEngineApi) -> EngineResult<LinuxEngine> {
+pub unsafe fn from_api(api: *const ArdiaEngineApi) -> EngineResult<LinuxEngine> {
     if !on_main_thread() {
         return Err(EngineError::WrongThread);
     }

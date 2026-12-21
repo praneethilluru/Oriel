@@ -119,9 +119,9 @@ bool TryAdmitUiTask(base::TimeDelta delay, base::OnceClosure closure) {
                                                 delay);
 }
 
-OrielEngineEventSink g_sink = nullptr;
+ArdiaEngineEventSink g_sink = nullptr;
 void* g_sink_context = nullptr;
-OrielEngineAsk g_question_handler = nullptr;
+ArdiaEngineAsk g_question_handler = nullptr;
 void* g_question_handler_context = nullptr;
 
 struct AnswerSlot {
@@ -140,7 +140,7 @@ QuestionRegistry& Questions() {
   return *registry;
 }
 
-void ORIEL_CALL OnQuestionAnswer(void* context, const char* json) {
+void ARDIA_CALL OnQuestionAnswer(void* context, const char* json) {
   const uintptr_t token = reinterpret_cast<uintptr_t>(context);
   if (token == 0 || !json) {
     return;
@@ -158,7 +158,7 @@ void ORIEL_CALL OnQuestionAnswer(void* context, const char* json) {
 
 class AppReply {
  public:
-  AppReply(OrielEngineReply callback,
+  AppReply(ArdiaEngineReply callback,
            void* context,
            std::shared_ptr<bool> inline_flag)
       : callback_(callback),
@@ -186,14 +186,14 @@ class AppReply {
     if (!callback_) {
       return;
     }
-    OrielEngineReply callback = std::exchange(callback_, nullptr);
+    ArdiaEngineReply callback = std::exchange(callback_, nullptr);
     uintptr_t context = std::exchange(context_, 0);
     if (!OnUiThread()) {
       inline_flag_.reset();
       TryAdmitUiTask(
           base::TimeDelta(),
           base::BindOnce(
-              [](OrielEngineReply cb, uintptr_t ctx, std::string payload) {
+              [](ArdiaEngineReply cb, uintptr_t ctx, std::string payload) {
                 if (CanDeliverReply(false)) {
                   cb(reinterpret_cast<void*>(ctx), payload.c_str());
                 }
@@ -213,14 +213,14 @@ class AppReply {
     if (!callback_) {
       return;
     }
-    OrielEngineReply callback = std::exchange(callback_, nullptr);
+    ArdiaEngineReply callback = std::exchange(callback_, nullptr);
     uintptr_t context = std::exchange(context_, 0);
     if (!OnUiThread()) {
       inline_flag_.reset();
       TryAdmitUiTask(
           base::TimeDelta(),
           base::BindOnce(
-              [](OrielEngineReply cb, uintptr_t ctx, ardia::Secret secret) {
+              [](ArdiaEngineReply cb, uintptr_t ctx, ardia::Secret secret) {
                 if (CanDeliverReply(false)) {
                   cb(reinterpret_cast<void*>(ctx), secret.value().c_str());
                 }
@@ -251,19 +251,19 @@ class AppReply {
     }
   }
 
-  OrielEngineReply callback_ = nullptr;
+  ArdiaEngineReply callback_ = nullptr;
   uintptr_t context_ = 0;
   std::shared_ptr<bool> inline_flag_;
 };
 
-void DeliverWrongThread(OrielEngineReply reply, void* context) {
+void DeliverWrongThread(ArdiaEngineReply reply, void* context) {
   if (!reply) {
     return;
   }
   TryAdmitUiTask(
       base::TimeDelta(),
       base::BindOnce(
-          [](OrielEngineReply cb, uintptr_t ctx) {
+          [](ArdiaEngineReply cb, uintptr_t ctx) {
             if (CanDeliverReply(false)) {
               cb(reinterpret_cast<void*>(ctx), "{\"error\":\"wrong thread\"}");
             }
@@ -284,7 +284,7 @@ void ServiceReplyTrampoline(void* context, const char* json) {
   }
 }
 
-void ORIEL_CALL SetEventSink(OrielEngineEventSink sink, void* context) {
+void ARDIA_CALL SetEventSink(ArdiaEngineEventSink sink, void* context) {
   if (!OnUiThread()) {
     return;
   }
@@ -292,10 +292,10 @@ void ORIEL_CALL SetEventSink(OrielEngineEventSink sink, void* context) {
   g_sink_context = context;
 }
 
-void ORIEL_CALL HostCall(const char* verb,
+void ARDIA_CALL HostCall(const char* verb,
                          const char* args_json,
                          uint64_t window_handle,
-                         OrielEngineReply reply,
+                         ArdiaEngineReply reply,
                          void* context) {
   if (!OnUiThread()) {
     DeliverWrongThread(reply, context);
@@ -354,10 +354,10 @@ std::optional<std::string> ResolveEngineCallProfile(
   return CanonicalProfileNameFromPath(as_path);
 }
 
-void ORIEL_CALL EngineCall(const char* name,
+void ARDIA_CALL EngineCall(const char* name,
                            const char* profile_name,
                            const char* args_json,
-                           OrielEngineReply reply,
+                           ArdiaEngineReply reply,
                            void* context) {
   if (!OnUiThread()) {
     DeliverWrongThread(reply, context);
@@ -418,15 +418,15 @@ void ORIEL_CALL EngineCall(const char* name,
   *inline_flag = false;
 }
 
-const char* ORIEL_CALL ApiTestGateRefusal() {
+const char* ARDIA_CALL ApiTestGateRefusal() {
   return TestGateDecision();
 }
 
-int32_t ORIEL_CALL PostTask(uint64_t delay_microseconds,
-                            OrielEngineTask task,
+int32_t ARDIA_CALL PostTask(uint64_t delay_microseconds,
+                            ArdiaEngineTask task,
                             void* context) {
   if (!task) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
   constexpr uint64_t kMaxDelayMicros =
       static_cast<uint64_t>(std::numeric_limits<int64_t>::max() / 2);
@@ -434,44 +434,44 @@ int32_t ORIEL_CALL PostTask(uint64_t delay_microseconds,
       static_cast<int64_t>(std::min(delay_microseconds, kMaxDelayMicros)));
   const uintptr_t raw_ctx = reinterpret_cast<uintptr_t>(context);
   base::OnceClosure closure = base::BindOnce(
-      [](OrielEngineTask fn, uintptr_t ctx) {
+      [](ArdiaEngineTask fn, uintptr_t ctx) {
         if (CanDeliverCallback()) {
           fn(reinterpret_cast<void*>(ctx));
         }
       },
       task, raw_ctx);
   return TryAdmitUiTask(delay, std::move(closure))
-             ? ORIEL_ENGINE_OK
-             : ORIEL_ENGINE_ERROR_STOPPING;
+             ? ARDIA_ENGINE_OK
+             : ARDIA_ENGINE_ERROR_STOPPING;
 }
 
-int32_t ORIEL_CALL AttachWindow(const OrielEngineWindowSurface* surface) {
+int32_t ARDIA_CALL AttachWindow(const ArdiaEngineWindowSurface* surface) {
   if (!OnUiThread()) {
-    return ORIEL_ENGINE_ERROR_WRONG_THREAD;
+    return ARDIA_ENGINE_ERROR_WRONG_THREAD;
   }
   if (!CanDeliverCallback()) {
-    return ORIEL_ENGINE_ERROR_STOPPING;
+    return ARDIA_ENGINE_ERROR_STOPPING;
   }
   constexpr uint32_t kMinSurfaceSize =
-      static_cast<uint32_t>(offsetof(OrielEngineWindowSurface, nativeDisplay));
+      static_cast<uint32_t>(offsetof(ArdiaEngineWindowSurface, nativeDisplay));
   if (!surface || surface->size < kMinSurfaceSize ||
       surface->windowHandle == 0 ||
-      surface->kind == ORIEL_ENGINE_SURFACE_NONE) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+      surface->kind == ARDIA_ENGINE_SURFACE_NONE) {
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
-  if (surface->kind != ORIEL_ENGINE_SURFACE_WIN32) {
-    return ORIEL_ENGINE_ERROR_UNSUPPORTED;
+  if (surface->kind != ARDIA_ENGINE_SURFACE_WIN32) {
+    return ARDIA_ENGINE_ERROR_UNSUPPORTED;
   }
   HWND hwnd =
       reinterpret_cast<HWND>(static_cast<uintptr_t>(surface->windowHandle));
   if (!hwnd || !::IsWindow(hwnd)) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
   Host::Get()->AttachWindow(hwnd);
-  return ORIEL_ENGINE_OK;
+  return ARDIA_ENGINE_OK;
 }
 
-void ORIEL_CALL DetachWindow(uint64_t window_handle) {
+void ARDIA_CALL DetachWindow(uint64_t window_handle) {
   if (!OnUiThread() || window_handle == 0) {
     return;
   }
@@ -479,7 +479,7 @@ void ORIEL_CALL DetachWindow(uint64_t window_handle) {
       reinterpret_cast<HWND>(static_cast<uintptr_t>(window_handle)));
 }
 
-void ORIEL_CALL SetQuestionHandler(OrielEngineAsk ask, void* context) {
+void ARDIA_CALL SetQuestionHandler(ArdiaEngineAsk ask, void* context) {
   if (!OnUiThread()) {
     return;
   }
@@ -487,7 +487,7 @@ void ORIEL_CALL SetQuestionHandler(OrielEngineAsk ask, void* context) {
   g_question_handler_context = context;
 }
 
-void ORIEL_CALL SetDisplayDispatch(OrielEngineTask, void*) {}
+void ARDIA_CALL SetDisplayDispatch(ArdiaEngineTask, void*) {}
 
 void OnEngineEvent(void* context, const char* topic, const char* json) {
   std::optional<base::DictValue> payload =
@@ -505,9 +505,9 @@ void OnEngineEvent(void* context, const char* topic, const char* json) {
   Emit("engine", std::move(event));
 }
 
-const OrielEngineApi kApiV1 = {
+const ArdiaEngineApi kApiV1 = {
     1u,
-    ORIEL_ENGINE_API_V1_SIZE,
+    ARDIA_ENGINE_API_V1_SIZE,
     &SetEventSink,
     &HostCall,
     &EngineCall,
@@ -522,9 +522,9 @@ const OrielEngineApi kApiV1 = {
     nullptr,
 };
 
-const OrielEngineApi kApiV2 = {
-    ORIEL_ENGINE_API_VERSION,
-    static_cast<uint32_t>(sizeof(OrielEngineApi)),
+const ArdiaEngineApi kApiV2 = {
+    ARDIA_ENGINE_API_VERSION,
+    static_cast<uint32_t>(sizeof(ArdiaEngineApi)),
     &SetEventSink,
     &HostCall,
     &EngineCall,
@@ -541,11 +541,11 @@ const OrielEngineApi kApiV2 = {
 
 }
 
-const OrielEngineApi* EngineApi() {
+const ArdiaEngineApi* EngineApi() {
   return &kApiV2;
 }
 
-const OrielEngineApi* EngineApiV1() {
+const ArdiaEngineApi* EngineApiV1() {
   return &kApiV1;
 }
 

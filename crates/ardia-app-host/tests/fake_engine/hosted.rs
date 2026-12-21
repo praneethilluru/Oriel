@@ -162,27 +162,27 @@ mod fake_engine {
             AFTER_STOP.lock().unwrap().push("postTask".into());
         }
         if STOPPING.load(Ordering::Acquire) {
-            return ORIEL_ENGINE_ERROR_STOPPING;
+            return ARDIA_ENGINE_ERROR_STOPPING;
         }
         TASKS.lock().unwrap().push((
             Instant::now() + Duration::from_micros(delay),
             task,
             context as usize,
         ));
-        ORIEL_ENGINE_OK
+        ARDIA_ENGINE_OK
     }
 
-    unsafe extern "C" fn attach_window(surface: *const OrielEngineWindowSurface) -> i32 {
+    unsafe extern "C" fn attach_window(surface: *const ArdiaEngineWindowSurface) -> i32 {
         note("attachWindow");
         if surface.is_null() {
-            return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+            return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
         }
         let surface = unsafe { *surface };
         ATTACHED
             .lock()
             .unwrap()
             .push((surface.kind, surface.window_handle));
-        ORIEL_ENGINE_OK
+        ARDIA_ENGINE_OK
     }
 
     unsafe extern "C" fn detach_window(window: u64) {
@@ -228,10 +228,10 @@ mod fake_engine {
         note("setDisplayDispatch");
     }
 
-    fn table() -> &'static OrielEngineApi {
-        Box::leak(Box::new(OrielEngineApi {
-            version: ORIEL_ENGINE_API_VERSION,
-            size: std::mem::size_of::<OrielEngineApi>() as u32,
+    fn table() -> &'static ArdiaEngineApi {
+        Box::leak(Box::new(ArdiaEngineApi {
+            version: ARDIA_ENGINE_API_VERSION,
+            size: std::mem::size_of::<ArdiaEngineApi>() as u32,
             set_event_sink: Some(set_event_sink),
             host_call: Some(host_call),
             engine_call: Some(engine_call),
@@ -405,19 +405,19 @@ mod fake_engine {
                 platform::unresolved_imports(&path)
             )
         });
-        let abi: OrielAppAbiVersionFn = *unsafe { library.get(b"OrielAppAbiVersion\0") }.unwrap();
-        let start: OrielAppStartFn = *unsafe { library.get(b"OrielAppStart\0") }.unwrap();
-        let stop: OrielAppStopFn = *unsafe { library.get(b"OrielAppStop\0") }.unwrap();
-        let failure: OrielAppStartFailureTextFn =
-            *unsafe { library.get(b"OrielAppStartFailureText\0") }.unwrap();
+        let abi: ArdiaAppAbiVersionFn = *unsafe { library.get(b"ArdiaAppAbiVersion\0") }.unwrap();
+        let start: ArdiaAppStartFn = *unsafe { library.get(b"ArdiaAppStart\0") }.unwrap();
+        let stop: ArdiaAppStopFn = *unsafe { library.get(b"ArdiaAppStop\0") }.unwrap();
+        let failure: ArdiaAppStartFailureTextFn =
+            *unsafe { library.get(b"ArdiaAppStartFailureText\0") }.unwrap();
         platform::check_pre_translate(&library);
 
-        assert_eq!(unsafe { abi() }, ORIEL_APP_ABI_VERSION);
+        assert_eq!(unsafe { abi() }, ARDIA_APP_ABI_VERSION);
         let table = table();
         let started = unsafe { start(table) };
         assert_eq!(
             started,
-            ORIEL_APP_START_OK,
+            ARDIA_APP_START_OK,
             "the app refused to start: {}",
             text(unsafe { failure() })
         );
@@ -617,7 +617,7 @@ mod fake_engine {
         eprintln!("fake_engine: the last window closed and the app kept running");
 
         let again = unsafe { start(table) };
-        assert_ne!(again, ORIEL_APP_START_OK, "a second start is refused");
+        assert_ne!(again, ARDIA_APP_START_OK, "a second start is refused");
         assert!(
             !text(unsafe { failure() }).is_empty(),
             "a refused start says why"

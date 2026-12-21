@@ -8,7 +8,7 @@
 
 namespace ardiacore::linux_app {
 
-inline constexpr std::string_view kAppLibraryFilename = "liboriel_app.so";
+inline constexpr std::string_view kAppLibraryFilename = "libardia_app.so";
 inline constexpr std::string_view kShellSwitch = "ardia-shell";
 inline constexpr std::string_view kWebUIShellValue = "webui";
 inline constexpr std::string_view kDataDirSwitchName = "data-dir";

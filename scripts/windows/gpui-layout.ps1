@@ -1,21 +1,21 @@
 $GpuiLayout = @{
-  Launcher = "Oriel.exe"
+  Launcher = "Ardia.exe"
   Engine = "chrome.dll"
   EngineLauncher = "chrome.exe"
-  AppLibrary = "OrielApp.dll"
-  BuildIdentity = "Oriel.build.json"
+  AppLibrary = "ArdiaApp.dll"
+  BuildIdentity = "Ardia.build.json"
   UpdateVerifier = "ardia-update-verify.exe"
   UpdateKey = "windows-update.pem"
-  TestMarker = "Oriel.test-build"
+  TestMarker = "Ardia.test-build"
   LegacyUiFolder = "ardia-ui"
   LegacyUiEntry = "ardia-ui\index.html"
   LegacyMigrator = "ardia-webui-migrate.exe"
-  AppUserModelId = "Oriel.Browser"
-  Manifest = "oriel-gpui-files.txt"
+  AppUserModelId = "Ardia.Browser"
+  Manifest = "ardia-gpui-files.txt"
 }
 
 $GpuiOwnedEntries = @(
-  "OrielApp.dll",
+  "ArdiaApp.dll",
   "Resources\Extensions\ublock.fingerprint"
 )
 
@@ -24,10 +24,10 @@ $GpuiOwnedFolders = @(
 )
 
 $GpuiKeptFiles = @(
-  "Oriel.exe",
-  "OrielApp.dll",
+  "Ardia.exe",
+  "ArdiaApp.dll",
   "Ardia.ico",
-  "Oriel.build.json",
+  "Ardia.build.json",
   "ardia-update-verify.exe",
   "windows-update.pem",
   "chrome.dll",

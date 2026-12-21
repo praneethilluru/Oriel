@@ -6,15 +6,15 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use ardia_engine::engine_api::{
-    ORIEL_APP_ABI_VERSION, ORIEL_APP_START_OK, OrielAppAbiVersionFn, OrielAppStartFailureTextFn,
-    OrielAppStartFn, OrielAppStopFn, OrielEngineApi,
+    ARDIA_APP_ABI_VERSION, ARDIA_APP_START_OK, ArdiaAppAbiVersionFn, ArdiaAppStartFailureTextFn,
+    ArdiaAppStartFn, ArdiaAppStopFn, ArdiaEngineApi,
 };
 
 #[cfg_attr(not(any(target_os = "linux", windows)), path = "unsupported.rs")]
 mod platform;
 
 #[cfg(windows)]
-pub use platform::{OrielAppPreTranslateMessage, OrielAppStartFailure};
+pub use platform::{ArdiaAppPreTranslateMessage, ArdiaAppStartFailure};
 
 pub const START_REFUSED: i32 = 1;
 pub const START_PANICKED: i32 = 2;
@@ -23,10 +23,10 @@ pub const START_AGAIN: i32 = 3;
 static STARTED: AtomicBool = AtomicBool::new(false);
 static FAILURE: Mutex<Option<&'static CStr>> = Mutex::new(None);
 
-const _: OrielAppAbiVersionFn = OrielAppAbiVersion;
-const _: OrielAppStartFn = OrielAppStart;
-const _: OrielAppStopFn = OrielAppStop;
-const _: OrielAppStartFailureTextFn = OrielAppStartFailureText;
+const _: ArdiaAppAbiVersionFn = ArdiaAppAbiVersion;
+const _: ArdiaAppStartFn = ArdiaAppStart;
+const _: ArdiaAppStopFn = ArdiaAppStop;
+const _: ArdiaAppStartFailureTextFn = ArdiaAppStartFailureText;
 
 fn remember_failure(text: &str) {
     let clean: String = text.chars().filter(|c| *c != '\0').collect();
@@ -45,18 +45,18 @@ fn refuse(code: i32, text: &str) -> i32 {
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn OrielAppAbiVersion() -> u32 {
-    ORIEL_APP_ABI_VERSION
+pub unsafe extern "C" fn ArdiaAppAbiVersion() -> u32 {
+    ARDIA_APP_ABI_VERSION
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn OrielAppStart(engine: *const OrielEngineApi) -> i32 {
+pub unsafe extern "C" fn ArdiaAppStart(engine: *const ArdiaEngineApi) -> i32 {
     if STARTED.swap(true, Ordering::AcqRel) {
         return refuse(START_AGAIN, "the app was already started in this process");
     }
     let started = catch_unwind(AssertUnwindSafe(|| unsafe { platform::start(engine) }));
     let code = match started {
-        Ok(Ok(())) => return ORIEL_APP_START_OK,
+        Ok(Ok(())) => return ARDIA_APP_START_OK,
         Ok(Err(problem)) => refuse(START_REFUSED, &format!("{problem:#}")),
         Err(_) => refuse(START_PANICKED, "the app panicked while it started"),
     };
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn OrielAppStart(engine: *const OrielEngineApi) -> i32 {
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn OrielAppStop() {
+pub unsafe extern "C" fn ArdiaAppStop() {
     if catch_unwind(tear_down).is_err() {
         log::error!("the app panicked while it stopped");
     }
@@ -76,7 +76,7 @@ pub unsafe extern "C" fn OrielAppStop() {
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn OrielAppStartFailureText() -> *const c_char {
+pub unsafe extern "C" fn ArdiaAppStartFailureText() -> *const c_char {
     let failure = catch_unwind(|| FAILURE.lock().ok().and_then(|slot| *slot))
         .ok()
         .flatten();

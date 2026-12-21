@@ -4,40 +4,40 @@ use std::mem::{offset_of, size_of};
 use crate::abi::{AcEngineDispatch, AcEngineReply, AcEngineSetEventSink};
 use crate::error::{EngineError, EngineResult};
 
-pub const ORIEL_ENGINE_API_VERSION: u32 = 2;
-pub const ORIEL_ENGINE_API_MIN_VERSION: u32 = 1;
-pub const ORIEL_ENGINE_API_V1_SIZE: usize = offset_of!(OrielEngineApi, post_task);
-pub const ORIEL_APP_ABI_VERSION: u32 = 2;
+pub const ARDIA_ENGINE_API_VERSION: u32 = 2;
+pub const ARDIA_ENGINE_API_MIN_VERSION: u32 = 1;
+pub const ARDIA_ENGINE_API_V1_SIZE: usize = offset_of!(ArdiaEngineApi, post_task);
+pub const ARDIA_APP_ABI_VERSION: u32 = 2;
 
-pub const ORIEL_ENGINE_OK: i32 = 0;
-pub const ORIEL_ENGINE_ERROR_UNSUPPORTED: i32 = 1;
-pub const ORIEL_ENGINE_ERROR_BAD_ARGUMENT: i32 = 2;
-pub const ORIEL_ENGINE_ERROR_WRONG_THREAD: i32 = 3;
-pub const ORIEL_ENGINE_ERROR_STOPPING: i32 = 4;
+pub const ARDIA_ENGINE_OK: i32 = 0;
+pub const ARDIA_ENGINE_ERROR_UNSUPPORTED: i32 = 1;
+pub const ARDIA_ENGINE_ERROR_BAD_ARGUMENT: i32 = 2;
+pub const ARDIA_ENGINE_ERROR_WRONG_THREAD: i32 = 3;
+pub const ARDIA_ENGINE_ERROR_STOPPING: i32 = 4;
 
-pub const ORIEL_ENGINE_FD_READABLE: u32 = 0x1;
-pub const ORIEL_ENGINE_FD_WRITABLE: u32 = 0x2;
+pub const ARDIA_ENGINE_FD_READABLE: u32 = 0x1;
+pub const ARDIA_ENGINE_FD_WRITABLE: u32 = 0x2;
 
-pub const ORIEL_ENGINE_SURFACE_NONE: u32 = 0;
-pub const ORIEL_ENGINE_SURFACE_WIN32: u32 = 1;
-pub const ORIEL_ENGINE_SURFACE_X11: u32 = 2;
-pub const ORIEL_ENGINE_SURFACE_WAYLAND: u32 = 3;
+pub const ARDIA_ENGINE_SURFACE_NONE: u32 = 0;
+pub const ARDIA_ENGINE_SURFACE_WIN32: u32 = 1;
+pub const ARDIA_ENGINE_SURFACE_X11: u32 = 2;
+pub const ARDIA_ENGINE_SURFACE_WAYLAND: u32 = 3;
 
-pub const ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE: u32 = 32;
+pub const ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE: u32 = 32;
 
-pub const ORIEL_APP_START_OK: i32 = 0;
+pub const ARDIA_APP_START_OK: i32 = 0;
 
-pub const ORIEL_APP_ABI_VERSION_SYMBOL: &str = "OrielAppAbiVersion";
-pub const ORIEL_APP_START_SYMBOL: &str = "OrielAppStart";
-pub const ORIEL_APP_PRE_TRANSLATE_MESSAGE_SYMBOL: &str = "OrielAppPreTranslateMessage";
-pub const ORIEL_APP_STOP_SYMBOL: &str = "OrielAppStop";
-pub const ORIEL_APP_START_FAILURE_SYMBOL: &str = "OrielAppStartFailure";
-pub const ORIEL_APP_START_FAILURE_TEXT_SYMBOL: &str = "OrielAppStartFailureText";
+pub const ARDIA_APP_ABI_VERSION_SYMBOL: &str = "ArdiaAppAbiVersion";
+pub const ARDIA_APP_START_SYMBOL: &str = "ArdiaAppStart";
+pub const ARDIA_APP_PRE_TRANSLATE_MESSAGE_SYMBOL: &str = "ArdiaAppPreTranslateMessage";
+pub const ARDIA_APP_STOP_SYMBOL: &str = "ArdiaAppStop";
+pub const ARDIA_APP_START_FAILURE_SYMBOL: &str = "ArdiaAppStartFailure";
+pub const ARDIA_APP_START_FAILURE_TEXT_SYMBOL: &str = "ArdiaAppStartFailureText";
 
 #[cfg(windows)]
-pub const ORIEL_APP_LIBRARY_NAME: &str = "OrielApp.dll";
+pub const ARDIA_APP_LIBRARY_NAME: &str = "ArdiaApp.dll";
 #[cfg(not(windows))]
-pub const ORIEL_APP_LIBRARY_NAME: &str = "liboriel_app.so";
+pub const ARDIA_APP_LIBRARY_NAME: &str = "libardia_app.so";
 
 pub const UNSUPPORTED_REPLY: &str = "unsupported";
 pub const LEGACY_UNSUPPORTED_REPLIES: [&str; 3] = [
@@ -72,22 +72,22 @@ pub type PostTaskFn =
 pub type WatchFdFn =
     unsafe extern "C" fn(fd: i32, interest: u32, ready: FdReadyFn, context: *mut c_void) -> u64;
 pub type UnwatchFdFn = unsafe extern "C" fn(watch: u64);
-pub type DisplayFn = unsafe extern "C" fn() -> *const OrielEngineDisplay;
-pub type AttachWindowFn = unsafe extern "C" fn(surface: *const OrielEngineWindowSurface) -> i32;
+pub type DisplayFn = unsafe extern "C" fn() -> *const ArdiaEngineDisplay;
+pub type AttachWindowFn = unsafe extern "C" fn(surface: *const ArdiaEngineWindowSurface) -> i32;
 pub type DetachWindowFn = unsafe extern "C" fn(window_handle: u64);
 pub type SetQuestionHandlerFn = unsafe extern "C" fn(ask: Option<AskFn>, context: *mut c_void);
 pub type SetDisplayDispatchFn =
     unsafe extern "C" fn(dispatch: Option<EngineTaskFn>, context: *mut c_void);
 
-pub type OrielAppAbiVersionFn = unsafe extern "C" fn() -> u32;
-pub type OrielAppStartFn = unsafe extern "C" fn(engine: *const OrielEngineApi) -> i32;
-pub type OrielAppPreTranslateMessageFn = unsafe extern "C" fn(message: *const c_void) -> i32;
-pub type OrielAppStopFn = unsafe extern "C" fn();
-pub type OrielAppStartFailureTextFn = unsafe extern "C" fn() -> *const c_char;
+pub type ArdiaAppAbiVersionFn = unsafe extern "C" fn() -> u32;
+pub type ArdiaAppStartFn = unsafe extern "C" fn(engine: *const ArdiaEngineApi) -> i32;
+pub type ArdiaAppPreTranslateMessageFn = unsafe extern "C" fn(message: *const c_void) -> i32;
+pub type ArdiaAppStopFn = unsafe extern "C" fn();
+pub type ArdiaAppStartFailureTextFn = unsafe extern "C" fn() -> *const c_char;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
-pub struct OrielEngineDisplay {
+pub struct ArdiaEngineDisplay {
     pub size: u32,
     pub kind: u32,
     pub name: *const c_char,
@@ -96,7 +96,7 @@ pub struct OrielEngineDisplay {
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
-pub struct OrielEngineWindowSurface {
+pub struct ArdiaEngineWindowSurface {
     pub size: u32,
     pub kind: u32,
     pub window_handle: u64,
@@ -106,7 +106,7 @@ pub struct OrielEngineWindowSurface {
     pub native_toplevel: *mut c_void,
 }
 
-impl OrielEngineWindowSurface {
+impl ArdiaEngineWindowSurface {
     pub fn new(kind: u32, window_handle: u64) -> Self {
         Self {
             size: size_of::<Self>() as u32,
@@ -125,7 +125,7 @@ impl OrielEngineWindowSurface {
             native_surface: shell.surface,
             native_shell_surface: shell.shell_surface,
             native_toplevel: shell.toplevel,
-            ..Self::new(ORIEL_ENGINE_SURFACE_WAYLAND, shell.surface as usize as u64)
+            ..Self::new(ARDIA_ENGINE_SURFACE_WAYLAND, shell.surface as usize as u64)
         }
     }
 }
@@ -154,7 +154,7 @@ pub fn resolve_wayland_shell(surface: u64) -> Option<WaylandShell> {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct OrielEngineApi {
+pub struct ArdiaEngineApi {
     pub version: u32,
     pub size: u32,
     pub set_event_sink: Option<SetSinkFn>,
@@ -193,7 +193,7 @@ macro_rules! c_fields {
     };
 }
 
-pub const ENGINE_API_FIELDS: &[CField] = c_fields!(OrielEngineApi {
+pub const ENGINE_API_FIELDS: &[CField] = c_fields!(ArdiaEngineApi {
     version => "version",
     size => "size",
     set_event_sink => "setEventSink",
@@ -210,14 +210,14 @@ pub const ENGINE_API_FIELDS: &[CField] = c_fields!(OrielEngineApi {
     set_display_dispatch => "setDisplayDispatch",
 });
 
-pub const DISPLAY_FIELDS: &[CField] = c_fields!(OrielEngineDisplay {
+pub const DISPLAY_FIELDS: &[CField] = c_fields!(ArdiaEngineDisplay {
     size => "size",
     kind => "kind",
     name => "name",
     native_display => "nativeDisplay",
 });
 
-pub const WINDOW_SURFACE_FIELDS: &[CField] = c_fields!(OrielEngineWindowSurface {
+pub const WINDOW_SURFACE_FIELDS: &[CField] = c_fields!(ArdiaEngineWindowSurface {
     size => "size",
     kind => "kind",
     window_handle => "windowHandle",
@@ -234,7 +234,7 @@ struct TablePrefix {
     size: u32,
 }
 
-impl OrielEngineApi {
+impl ArdiaEngineApi {
     pub const EMPTY: Self = Self {
         version: 0,
         size: 0,
@@ -260,13 +260,13 @@ impl OrielEngineApi {
             ));
         }
         let prefix = unsafe { api.cast::<TablePrefix>().read() };
-        if prefix.version < ORIEL_ENGINE_API_MIN_VERSION {
+        if prefix.version < ARDIA_ENGINE_API_MIN_VERSION {
             return Err(EngineError::NotLoaded(format!(
-                "the engine speaks API version {}, this app needs {ORIEL_ENGINE_API_MIN_VERSION} or newer",
+                "the engine speaks API version {}, this app needs {ARDIA_ENGINE_API_MIN_VERSION} or newer",
                 prefix.version
             )));
         }
-        if (prefix.size as usize) < ORIEL_ENGINE_API_V1_SIZE {
+        if (prefix.size as usize) < ARDIA_ENGINE_API_V1_SIZE {
             return Err(EngineError::NotLoaded(format!(
                 "the engine API table is {} bytes, too small",
                 prefix.size
@@ -297,11 +297,11 @@ impl OrielEngineApi {
             return None;
         }
         let size = unsafe { display.cast::<u32>().read() } as usize;
-        if size < offset_of!(OrielEngineDisplay, native_display) + size_of::<*mut c_void>() {
+        if size < offset_of!(ArdiaEngineDisplay, native_display) + size_of::<*mut c_void>() {
             return None;
         }
         let display = unsafe { &*display };
-        (display.kind == ORIEL_ENGINE_SURFACE_WAYLAND && !display.native_display.is_null())
+        (display.kind == ARDIA_ENGINE_SURFACE_WAYLAND && !display.native_display.is_null())
             .then_some(display.native_display)
     }
 
@@ -340,7 +340,7 @@ mod tests {
         &HEADER[start..end]
     }
 
-    const CALL: &str = "(ORIEL_CALL *";
+    const CALL: &str = "(ARDIA_CALL *";
 
     fn c_field(declaration: &str) -> (String, usize) {
         let declaration = declaration.trim();
@@ -431,19 +431,19 @@ mod tests {
     #[test]
     fn the_rust_tables_mirror_the_header_field_for_field() {
         assert_mirrors(
-            "OrielEngineApi",
+            "ArdiaEngineApi",
             ENGINE_API_FIELDS,
-            size_of::<OrielEngineApi>(),
+            size_of::<ArdiaEngineApi>(),
         );
         assert_mirrors(
-            "OrielEngineDisplay",
+            "ArdiaEngineDisplay",
             DISPLAY_FIELDS,
-            size_of::<OrielEngineDisplay>(),
+            size_of::<ArdiaEngineDisplay>(),
         );
         assert_mirrors(
-            "OrielEngineWindowSurface",
+            "ArdiaEngineWindowSurface",
             WINDOW_SURFACE_FIELDS,
-            size_of::<OrielEngineWindowSurface>(),
+            size_of::<ArdiaEngineWindowSurface>(),
         );
     }
 
@@ -498,7 +498,7 @@ mod tests {
             "uint32_t" => "u32".into(),
             "int32_t" | "int" => "i32".into(),
             "uint64_t" => "u64".into(),
-            callback if callback.starts_with("OrielEngine") => c_callback(callback),
+            callback if callback.starts_with("ArdiaEngine") => c_callback(callback),
             other => panic!("teach the signature test the C type {other}"),
         }
     }
@@ -567,7 +567,7 @@ mod tests {
     fn c_signature(declaration: &str) -> (String, Vec<String>) {
         let open = declaration
             .find(CALL)
-            .unwrap_or_else(|| panic!("{declaration} pins its calling convention with ORIEL_CALL"));
+            .unwrap_or_else(|| panic!("{declaration} pins its calling convention with ARDIA_CALL"));
         let ret = c_class(&declaration[..open]);
         let after_name = open + declaration[open..].find(")(").expect("a parameter list") + 2;
         let params = &declaration[after_name..declaration.rfind(')').unwrap()];
@@ -621,7 +621,7 @@ mod tests {
         fn type_of<T>(_: &T) -> &'static str {
             type_name::<T>()
         }
-        let table = OrielEngineApi::EMPTY;
+        let table = ArdiaEngineApi::EMPTY;
         let fields: &[(&str, &str)] = &[
             ("setEventSink", type_of(&table.set_event_sink)),
             ("hostCall", type_of(&table.host_call)),
@@ -636,7 +636,7 @@ mod tests {
             ("setQuestionHandler", type_of(&table.set_question_handler)),
             ("setDisplayDispatch", type_of(&table.set_display_dispatch)),
         ];
-        let declarations: Vec<&str> = struct_body("OrielEngineApi")
+        let declarations: Vec<&str> = struct_body("ArdiaEngineApi")
             .split(';')
             .map(str::trim)
             .filter(|declaration| declaration.contains('(') && declaration.contains('*'))
@@ -649,7 +649,7 @@ mod tests {
         for (declaration, (name, rust)) in declarations.iter().zip(fields) {
             assert!(
                 declaration.contains(&format!("{CALL}{name})")),
-                "{name} is in order and pins ORIEL_CALL"
+                "{name} is in order and pins ARDIA_CALL"
             );
             assert_eq!(
                 c_signature(declaration),
@@ -658,27 +658,27 @@ mod tests {
             );
         }
         let typedefs: &[(&str, &str)] = &[
-            ("OrielEngineReply", type_name::<AcEngineReply>()),
+            ("ArdiaEngineReply", type_name::<AcEngineReply>()),
             (
-                "OrielEngineEventSink",
+                "ArdiaEngineEventSink",
                 type_name::<crate::abi::AcEngineEvent>(),
             ),
-            ("OrielEngineTask", type_name::<EngineTaskFn>()),
-            ("OrielEngineFdReady", type_name::<FdReadyFn>()),
-            ("OrielEngineAsk", type_name::<AskFn>()),
+            ("ArdiaEngineTask", type_name::<EngineTaskFn>()),
+            ("ArdiaEngineFdReady", type_name::<FdReadyFn>()),
+            ("ArdiaEngineAsk", type_name::<AskFn>()),
             (
-                "OrielAppAbiVersionFunction",
-                type_name::<OrielAppAbiVersionFn>(),
+                "ArdiaAppAbiVersionFunction",
+                type_name::<ArdiaAppAbiVersionFn>(),
             ),
-            ("OrielAppStartFunction", type_name::<OrielAppStartFn>()),
+            ("ArdiaAppStartFunction", type_name::<ArdiaAppStartFn>()),
             (
-                "OrielAppPreTranslateFunction",
-                type_name::<OrielAppPreTranslateMessageFn>(),
+                "ArdiaAppPreTranslateFunction",
+                type_name::<ArdiaAppPreTranslateMessageFn>(),
             ),
-            ("OrielAppStopFunction", type_name::<OrielAppStopFn>()),
+            ("ArdiaAppStopFunction", type_name::<ArdiaAppStopFn>()),
             (
-                "OrielAppStartFailureTextFunction",
-                type_name::<OrielAppStartFailureTextFn>(),
+                "ArdiaAppStartFailureTextFunction",
+                type_name::<ArdiaAppStartFailureTextFn>(),
             ),
         ];
         for (name, rust) in typedefs {
@@ -704,7 +704,7 @@ mod tests {
     fn the_signature_check_catches_a_narrowed_parameter() {
         assert_ne!(
             c_signature(
-                "int32_t (ORIEL_CALL *postTask)(uint32_t delayMicroseconds, OrielEngineTask task, void *context)"
+                "int32_t (ARDIA_CALL *postTask)(uint32_t delayMicroseconds, ArdiaEngineTask task, void *context)"
             ),
             rust_signature(std::any::type_name::<PostTaskFn>())
         );
@@ -714,24 +714,24 @@ mod tests {
     fn the_signature_check_tells_callbacks_and_pointers_apart() {
         let post_task = rust_signature(std::any::type_name::<PostTaskFn>());
         for drifted in [
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineReply task, void *context)",
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineFdReady task, void *context)",
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, void *task, void *context)",
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineTask task, const char *context)",
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineTask task, const void *context)",
-            "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineTask task, void **context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineReply task, void *context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineFdReady task, void *context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, void *task, void *context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineTask task, const char *context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineTask task, const void *context)",
+            "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineTask task, void **context)",
         ] {
             assert_ne!(c_signature(drifted), post_task, "{drifted}");
         }
         assert_eq!(
             c_signature(
-                "int32_t (ORIEL_CALL *postTask)(uint64_t delayMicroseconds, OrielEngineTask task, void *context)"
+                "int32_t (ARDIA_CALL *postTask)(uint64_t delayMicroseconds, ArdiaEngineTask task, void *context)"
             ),
             post_task
         );
         assert_ne!(
-            c_class("const OrielEngineDisplay *"),
-            rust_class("*const ardia_engine::engine_api::OrielEngineWindowSurface")
+            c_class("const ArdiaEngineDisplay *"),
+            rust_class("*const ardia_engine::engine_api::ArdiaEngineWindowSurface")
         );
     }
 
@@ -745,7 +745,7 @@ mod tests {
     fn every_function_pointer_in_the_header_pins_the_calling_convention() {
         for line in HEADER.lines() {
             if line.contains("(*") {
-                panic!("{line} declares a function pointer without ORIEL_CALL");
+                panic!("{line} declares a function pointer without ARDIA_CALL");
             }
         }
         assert_eq!(
@@ -755,7 +755,7 @@ mod tests {
                 .filter(|field| field.c_name != "version" && field.c_name != "size")
                 .count()
                 + 12,
-            "every table field and every typedef pins ORIEL_CALL"
+            "every table field and every typedef pins ARDIA_CALL"
         );
     }
 
@@ -770,78 +770,78 @@ mod tests {
             }
         };
         assert_eq!(
-            number("ORIEL_ENGINE_API_VERSION"),
-            i64::from(ORIEL_ENGINE_API_VERSION)
+            number("ARDIA_ENGINE_API_VERSION"),
+            i64::from(ARDIA_ENGINE_API_VERSION)
         );
         assert_eq!(
-            number("ORIEL_ENGINE_API_MIN_VERSION"),
-            i64::from(ORIEL_ENGINE_API_MIN_VERSION)
+            number("ARDIA_ENGINE_API_MIN_VERSION"),
+            i64::from(ARDIA_ENGINE_API_MIN_VERSION)
         );
         assert_eq!(
-            number("ORIEL_ENGINE_API_V1_SIZE") as usize,
-            ORIEL_ENGINE_API_V1_SIZE
+            number("ARDIA_ENGINE_API_V1_SIZE") as usize,
+            ARDIA_ENGINE_API_V1_SIZE
         );
         assert_eq!(
-            number("ORIEL_APP_ABI_VERSION"),
-            i64::from(ORIEL_APP_ABI_VERSION)
+            number("ARDIA_APP_ABI_VERSION"),
+            i64::from(ARDIA_APP_ABI_VERSION)
         );
         for (name, value) in [
-            ("ORIEL_ENGINE_OK", ORIEL_ENGINE_OK),
+            ("ARDIA_ENGINE_OK", ARDIA_ENGINE_OK),
             (
-                "ORIEL_ENGINE_ERROR_UNSUPPORTED",
-                ORIEL_ENGINE_ERROR_UNSUPPORTED,
+                "ARDIA_ENGINE_ERROR_UNSUPPORTED",
+                ARDIA_ENGINE_ERROR_UNSUPPORTED,
             ),
             (
-                "ORIEL_ENGINE_ERROR_BAD_ARGUMENT",
-                ORIEL_ENGINE_ERROR_BAD_ARGUMENT,
+                "ARDIA_ENGINE_ERROR_BAD_ARGUMENT",
+                ARDIA_ENGINE_ERROR_BAD_ARGUMENT,
             ),
             (
-                "ORIEL_ENGINE_ERROR_WRONG_THREAD",
-                ORIEL_ENGINE_ERROR_WRONG_THREAD,
+                "ARDIA_ENGINE_ERROR_WRONG_THREAD",
+                ARDIA_ENGINE_ERROR_WRONG_THREAD,
             ),
-            ("ORIEL_ENGINE_ERROR_STOPPING", ORIEL_ENGINE_ERROR_STOPPING),
-            ("ORIEL_APP_START_OK", ORIEL_APP_START_OK),
+            ("ARDIA_ENGINE_ERROR_STOPPING", ARDIA_ENGINE_ERROR_STOPPING),
+            ("ARDIA_APP_START_OK", ARDIA_APP_START_OK),
         ] {
             assert_eq!(number(name), i64::from(value), "{name}");
         }
         for (name, value) in [
-            ("ORIEL_ENGINE_FD_READABLE", ORIEL_ENGINE_FD_READABLE),
-            ("ORIEL_ENGINE_FD_WRITABLE", ORIEL_ENGINE_FD_WRITABLE),
-            ("ORIEL_ENGINE_SURFACE_NONE", ORIEL_ENGINE_SURFACE_NONE),
-            ("ORIEL_ENGINE_SURFACE_WIN32", ORIEL_ENGINE_SURFACE_WIN32),
-            ("ORIEL_ENGINE_SURFACE_X11", ORIEL_ENGINE_SURFACE_X11),
-            ("ORIEL_ENGINE_SURFACE_WAYLAND", ORIEL_ENGINE_SURFACE_WAYLAND),
+            ("ARDIA_ENGINE_FD_READABLE", ARDIA_ENGINE_FD_READABLE),
+            ("ARDIA_ENGINE_FD_WRITABLE", ARDIA_ENGINE_FD_WRITABLE),
+            ("ARDIA_ENGINE_SURFACE_NONE", ARDIA_ENGINE_SURFACE_NONE),
+            ("ARDIA_ENGINE_SURFACE_WIN32", ARDIA_ENGINE_SURFACE_WIN32),
+            ("ARDIA_ENGINE_SURFACE_X11", ARDIA_ENGINE_SURFACE_X11),
+            ("ARDIA_ENGINE_SURFACE_WAYLAND", ARDIA_ENGINE_SURFACE_WAYLAND),
             (
-                "ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE",
-                ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE,
+                "ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE",
+                ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE,
             ),
         ] {
             assert_eq!(number(name), i64::from(value), "{name}");
         }
         for (name, value) in [
-            ("ORIEL_APP_ABI_VERSION_SYMBOL", ORIEL_APP_ABI_VERSION_SYMBOL),
-            ("ORIEL_APP_START_SYMBOL", ORIEL_APP_START_SYMBOL),
+            ("ARDIA_APP_ABI_VERSION_SYMBOL", ARDIA_APP_ABI_VERSION_SYMBOL),
+            ("ARDIA_APP_START_SYMBOL", ARDIA_APP_START_SYMBOL),
             (
-                "ORIEL_APP_PRE_TRANSLATE_MESSAGE_SYMBOL",
-                ORIEL_APP_PRE_TRANSLATE_MESSAGE_SYMBOL,
+                "ARDIA_APP_PRE_TRANSLATE_MESSAGE_SYMBOL",
+                ARDIA_APP_PRE_TRANSLATE_MESSAGE_SYMBOL,
             ),
-            ("ORIEL_APP_STOP_SYMBOL", ORIEL_APP_STOP_SYMBOL),
+            ("ARDIA_APP_STOP_SYMBOL", ARDIA_APP_STOP_SYMBOL),
             (
-                "ORIEL_APP_START_FAILURE_SYMBOL",
-                ORIEL_APP_START_FAILURE_SYMBOL,
+                "ARDIA_APP_START_FAILURE_SYMBOL",
+                ARDIA_APP_START_FAILURE_SYMBOL,
             ),
             (
-                "ORIEL_APP_START_FAILURE_TEXT_SYMBOL",
-                ORIEL_APP_START_FAILURE_TEXT_SYMBOL,
+                "ARDIA_APP_START_FAILURE_TEXT_SYMBOL",
+                ARDIA_APP_START_FAILURE_TEXT_SYMBOL,
             ),
         ] {
             assert_eq!(defined[name], format!("{value:?}"), "{name}");
         }
-        let library = format!("{ORIEL_APP_LIBRARY_NAME:?}");
+        let library = format!("{ARDIA_APP_LIBRARY_NAME:?}");
         assert!(
             HEADER
                 .lines()
-                .filter_map(|line| line.trim().strip_prefix("#define ORIEL_APP_LIBRARY_NAME "))
+                .filter_map(|line| line.trim().strip_prefix("#define ARDIA_APP_LIBRARY_NAME "))
                 .any(|value| value.trim() == library)
         );
     }
@@ -849,11 +849,11 @@ mod tests {
     #[test]
     fn the_header_declares_every_app_entry_point() {
         for typedef in [
-            "typedef uint32_t (ORIEL_CALL *OrielAppAbiVersionFunction)(void);",
-            "typedef int32_t (ORIEL_CALL *OrielAppStartFunction)(const OrielEngineApi *engine);",
-            "typedef int32_t (ORIEL_CALL *OrielAppPreTranslateFunction)(const void *message);",
-            "typedef void (ORIEL_CALL *OrielAppStopFunction)(void);",
-            "typedef const char *(ORIEL_CALL *OrielAppStartFailureTextFunction)(void);",
+            "typedef uint32_t (ARDIA_CALL *ArdiaAppAbiVersionFunction)(void);",
+            "typedef int32_t (ARDIA_CALL *ArdiaAppStartFunction)(const ArdiaEngineApi *engine);",
+            "typedef int32_t (ARDIA_CALL *ArdiaAppPreTranslateFunction)(const void *message);",
+            "typedef void (ARDIA_CALL *ArdiaAppStopFunction)(void);",
+            "typedef const char *(ARDIA_CALL *ArdiaAppStartFailureTextFunction)(void);",
         ] {
             assert!(HEADER.contains(typedef), "the header declares {typedef}");
         }
@@ -862,32 +862,32 @@ mod tests {
     #[cfg(target_pointer_width = "64")]
     #[test]
     fn sixty_four_bit_layout_is_pinned() {
-        assert_eq!(ORIEL_ENGINE_API_V1_SIZE, 40);
-        assert_eq!(size_of::<OrielEngineApi>(), 104);
-        assert_eq!(offset_of!(OrielEngineApi, set_event_sink), 8);
-        assert_eq!(offset_of!(OrielEngineApi, host_call), 16);
-        assert_eq!(offset_of!(OrielEngineApi, engine_call), 24);
-        assert_eq!(offset_of!(OrielEngineApi, test_gate_refusal), 32);
-        assert_eq!(offset_of!(OrielEngineApi, post_task), 40);
-        assert_eq!(offset_of!(OrielEngineApi, watch_fd), 48);
-        assert_eq!(offset_of!(OrielEngineApi, unwatch_fd), 56);
-        assert_eq!(offset_of!(OrielEngineApi, display), 64);
-        assert_eq!(offset_of!(OrielEngineApi, attach_window), 72);
-        assert_eq!(offset_of!(OrielEngineApi, detach_window), 80);
-        assert_eq!(offset_of!(OrielEngineApi, set_question_handler), 88);
-        assert_eq!(offset_of!(OrielEngineApi, set_display_dispatch), 96);
-        assert_eq!(size_of::<OrielEngineDisplay>(), 24);
-        assert_eq!(offset_of!(OrielEngineDisplay, name), 8);
-        assert_eq!(offset_of!(OrielEngineDisplay, native_display), 16);
-        assert_eq!(size_of::<OrielEngineWindowSurface>(), 48);
-        assert_eq!(offset_of!(OrielEngineWindowSurface, window_handle), 8);
-        assert_eq!(offset_of!(OrielEngineWindowSurface, native_display), 16);
-        assert_eq!(offset_of!(OrielEngineWindowSurface, native_surface), 24);
+        assert_eq!(ARDIA_ENGINE_API_V1_SIZE, 40);
+        assert_eq!(size_of::<ArdiaEngineApi>(), 104);
+        assert_eq!(offset_of!(ArdiaEngineApi, set_event_sink), 8);
+        assert_eq!(offset_of!(ArdiaEngineApi, host_call), 16);
+        assert_eq!(offset_of!(ArdiaEngineApi, engine_call), 24);
+        assert_eq!(offset_of!(ArdiaEngineApi, test_gate_refusal), 32);
+        assert_eq!(offset_of!(ArdiaEngineApi, post_task), 40);
+        assert_eq!(offset_of!(ArdiaEngineApi, watch_fd), 48);
+        assert_eq!(offset_of!(ArdiaEngineApi, unwatch_fd), 56);
+        assert_eq!(offset_of!(ArdiaEngineApi, display), 64);
+        assert_eq!(offset_of!(ArdiaEngineApi, attach_window), 72);
+        assert_eq!(offset_of!(ArdiaEngineApi, detach_window), 80);
+        assert_eq!(offset_of!(ArdiaEngineApi, set_question_handler), 88);
+        assert_eq!(offset_of!(ArdiaEngineApi, set_display_dispatch), 96);
+        assert_eq!(size_of::<ArdiaEngineDisplay>(), 24);
+        assert_eq!(offset_of!(ArdiaEngineDisplay, name), 8);
+        assert_eq!(offset_of!(ArdiaEngineDisplay, native_display), 16);
+        assert_eq!(size_of::<ArdiaEngineWindowSurface>(), 48);
+        assert_eq!(offset_of!(ArdiaEngineWindowSurface, window_handle), 8);
+        assert_eq!(offset_of!(ArdiaEngineWindowSurface, native_display), 16);
+        assert_eq!(offset_of!(ArdiaEngineWindowSurface, native_surface), 24);
         assert_eq!(
-            offset_of!(OrielEngineWindowSurface, native_shell_surface),
-            ORIEL_ENGINE_WINDOW_SURFACE_V1_SIZE as usize
+            offset_of!(ArdiaEngineWindowSurface, native_shell_surface),
+            ARDIA_ENGINE_WINDOW_SURFACE_V1_SIZE as usize
         );
-        assert_eq!(offset_of!(OrielEngineWindowSurface, native_toplevel), 40);
+        assert_eq!(offset_of!(ArdiaEngineWindowSurface, native_toplevel), 40);
     }
 
     #[repr(C)]
@@ -902,21 +902,21 @@ mod tests {
 
     unsafe extern "C" fn no_sink(_: Option<crate::abi::AcEngineEvent>, _: *mut c_void) {}
     unsafe extern "C" fn posted(_: u64, _: EngineTaskFn, _: *mut c_void) -> i32 {
-        ORIEL_ENGINE_OK
+        ARDIA_ENGINE_OK
     }
 
     #[test]
     fn a_v1_table_reads_without_touching_bytes_past_its_size() {
-        assert_eq!(size_of::<V1Table>(), ORIEL_ENGINE_API_V1_SIZE);
+        assert_eq!(size_of::<V1Table>(), ARDIA_ENGINE_API_V1_SIZE);
         let v1 = Box::new(V1Table {
             version: 1,
-            size: ORIEL_ENGINE_API_V1_SIZE as u32,
+            size: ARDIA_ENGINE_API_V1_SIZE as u32,
             set_event_sink: Some(no_sink),
             host_call: None,
             engine_call: None,
             test_gate_refusal: None,
         });
-        let read = unsafe { OrielEngineApi::read((&*v1 as *const V1Table).cast()) }.unwrap();
+        let read = unsafe { ArdiaEngineApi::read((&*v1 as *const V1Table).cast()) }.unwrap();
         assert_eq!(read.version, 1);
         assert!(read.set_event_sink.is_some());
         assert!(read.post_task.is_none() && read.set_question_handler.is_none());
@@ -925,18 +925,18 @@ mod tests {
 
     #[test]
     fn fields_past_the_stated_size_stay_empty() {
-        let mut full = OrielEngineApi::EMPTY;
+        let mut full = ArdiaEngineApi::EMPTY;
         full.version = 2;
         full.post_task = Some(posted);
-        full.size = (offset_of!(OrielEngineApi, post_task) + 4) as u32;
-        let read = unsafe { OrielEngineApi::read(&full) }.unwrap();
+        full.size = (offset_of!(ArdiaEngineApi, post_task) + 4) as u32;
+        let read = unsafe { ArdiaEngineApi::read(&full) }.unwrap();
         assert!(read.post_task.is_none(), "half a field is never read");
-        full.size = size_of::<OrielEngineApi>() as u32;
-        let read = unsafe { OrielEngineApi::read(&full) }.unwrap();
+        full.size = size_of::<ArdiaEngineApi>() as u32;
+        let read = unsafe { ArdiaEngineApi::read(&full) }.unwrap();
         assert!(read.post_task.is_some() && read.speaks_v2());
         full.version = 7;
         full.size = 4096;
-        let read = unsafe { OrielEngineApi::read(&full) }.unwrap();
+        let read = unsafe { ArdiaEngineApi::read(&full) }.unwrap();
         assert!(
             read.post_task.is_some(),
             "a newer, longer table is read up to the fields this app knows"
@@ -945,13 +945,13 @@ mod tests {
 
     #[test]
     fn old_or_short_tables_are_refused() {
-        let mut table = OrielEngineApi::EMPTY;
-        table.size = size_of::<OrielEngineApi>() as u32;
-        assert!(unsafe { OrielEngineApi::read(&table) }.is_err());
+        let mut table = ArdiaEngineApi::EMPTY;
+        table.size = size_of::<ArdiaEngineApi>() as u32;
+        assert!(unsafe { ArdiaEngineApi::read(&table) }.is_err());
         table.version = 1;
         table.size = 8;
-        assert!(unsafe { OrielEngineApi::read(&table) }.is_err());
-        assert!(unsafe { OrielEngineApi::read(std::ptr::null()) }.is_err());
+        assert!(unsafe { ArdiaEngineApi::read(&table) }.is_err());
+        assert!(unsafe { ArdiaEngineApi::read(std::ptr::null()) }.is_err());
     }
 
     #[test]

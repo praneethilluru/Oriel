@@ -1,5 +1,5 @@
 #define Shell "gpui"
-#define ShellMarker "OrielApp.dll"
+#define ShellMarker "ArdiaApp.dll"
 #define LoginItemName "Ardia"
 #define RetiredLoginItemName "Ardia WebUI"
 #ifndef CompressionLevel
@@ -61,47 +61,47 @@ Type: files; Name: "{app}\debug.log"
 Type: dirifempty; Name: "{app}"
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\OrielHTM"; ValueType: string; ValueName: ""; ValueData: "Oriel HTML Document"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\OrielHTM"; ValueType: string; ValueName: "AppUserModelId"; ValueData: "Oriel.Browser"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\Application"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Oriel"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\Application"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\Oriel.exe,0"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\Application"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Browse the web with Oriel"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\Application"; ValueType: string; ValueName: "ApplicationCompany"; ValueData: "Praneeth Reddy"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\Application"; ValueType: string; ValueName: "AppUserModelId"; ValueData: "Oriel.Browser"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Oriel.exe,0"
-Root: HKCU; Subkey: "Software\Classes\OrielHTM\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Oriel.exe"" --single-argument %1"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel"; ValueType: string; ValueName: ""; ValueData: "Oriel"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Oriel"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\Oriel.exe,0"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Browse the web"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".htm"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".html"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".shtml"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".svg"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".webp"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xht"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xhtml"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\StartMenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Oriel"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "OrielHTM"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Oriel.exe,0"
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Oriel\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Oriel.exe"""
-Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Oriel"; ValueData: "Software\Clients\StartMenuInternet\Oriel\Capabilities"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.htm\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.html\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.shtml\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.svg\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.webp\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.xht\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.xhtml\OpenWithProgids"; ValueType: string; ValueName: "OrielHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM"; ValueType: string; ValueName: ""; ValueData: "Oriel HTML Document"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM"; ValueType: string; ValueName: "AppUserModelId"; ValueData: "Oriel.Browser"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\Application"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Oriel"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\Application"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\Ardia.exe,0"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\Application"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Browse the web with Oriel"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\Application"; ValueType: string; ValueName: "ApplicationCompany"; ValueData: "Praneeth Reddy"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\Application"; ValueType: string; ValueName: "AppUserModelId"; ValueData: "Oriel.Browser"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ardia.exe,0"
+Root: HKCU; Subkey: "Software\Classes\ArdiaHTM\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ardia.exe"" --single-argument %1"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia"; ValueType: string; ValueName: ""; ValueData: "Ardia"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Ardia"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\Ardia.exe,0"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Browse the web"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".htm"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".html"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".shtml"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".svg"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".webp"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xht"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xhtml"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\StartMenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Ardia"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "ArdiaHTM"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ardia.exe,0"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Ardia\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ardia.exe"""
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Ardia"; ValueData: "Software\Clients\StartMenuInternet\Ardia\Capabilities"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.htm\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.html\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.shtml\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.svg\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.webp\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.xht\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.xhtml\OpenWithProgids"; ValueType: string; ValueName: "ArdiaHTM"; ValueData: ""; Flags: uninsdeletevalue
 
 [Icons]
-Name: "{autoprograms}\Oriel"; Filename: "{app}\Oriel.exe"; IconFilename: "{app}\oriel.ico"; AppUserModelID: "Oriel.Browser"
-Name: "{autodesktop}\Oriel"; Filename: "{app}\Oriel.exe"; IconFilename: "{app}\oriel.ico"; AppUserModelID: "Oriel.Browser"; Tasks: desktopicon
+Name: "{autoprograms}\Oriel"; Filename: "{app}\Ardia.exe"; IconFilename: "{app}\oriel.ico"; AppUserModelID: "Oriel.Browser"
+Name: "{autodesktop}\Oriel"; Filename: "{app}\Ardia.exe"; IconFilename: "{app}\oriel.ico"; AppUserModelID: "Oriel.Browser"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Oriel.exe"; Description: "Open Oriel"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\Oriel.exe"; Flags: nowait skipifnotsilent; Check: RelaunchAsked
+Filename: "{app}\Ardia.exe"; Description: "Open Oriel"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Ardia.exe"; Flags: nowait skipifnotsilent; Check: RelaunchAsked
 
 [Code]
 function CreateFile(Name: String; Access, Share, Security, Disposition, Flags, Template: Cardinal): Cardinal;
@@ -129,7 +129,7 @@ end;
 
 function AppInUse: Boolean;
 begin
-  Result := InUse(ExpandConstant('{app}\Oriel.exe')) or InUse(ExpandConstant('{app}\chrome.dll')) or InUse(ExpandConstant('{app}\OrielApp.dll'));
+  Result := InUse(ExpandConstant('{app}\Ardia.exe')) or InUse(ExpandConstant('{app}\chrome.dll')) or InUse(ExpandConstant('{app}\ArdiaApp.dll'));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -146,28 +146,28 @@ begin
   end;
   if AppInUse then
   begin
-    Log('Oriel was still running after 30 s, so the update stops without changing it');
-    Result := 'Oriel is still running, so this update was not installed. Quit Oriel and update again.';
+    Log('Ardia was still running after 30 s, so the update stops without changing it');
+    Result := 'Ardia is still running, so this update was not installed. Quit Ardia and update again.';
   end;
 end;
 
 const
   LoginItemsKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   LoginApprovalsKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
-  PendingOwnParentKey = 'Software\Oriel';
-  PendingOwnKey = 'Software\Oriel\PendingOwnFiles';
+  PendingOwnParentKey = 'Software\Ardia';
+  PendingOwnKey = 'Software\Ardia\PendingOwnFiles';
 
 function PendingOwnValue: String;
 begin
   Result := Lowercase(ExpandConstant('{app}'));
 end;
 
-function LaunchesThisOriel(Command: String): Boolean;
+function LaunchesThisArdia(Command: String): Boolean;
 var
   Exe, Rest, Next: String;
 begin
   Result := False;
-  Exe := ExpandConstant('{app}\Oriel.exe');
+  Exe := ExpandConstant('{app}\Ardia.exe');
   Command := Trim(Command);
   if CompareText(Copy(Command, 1, Length(Exe) + 2), '"' + Exe + '"') = 0 then
     Rest := Copy(Command, Length(Exe) + 3, Length(Command))
@@ -181,18 +181,18 @@ begin
   Result := (Rest = '') or (CompareText(Rest, '--ardia-shell=webui') = 0) or (CompareText(Rest, '--ardia-shell=rnw') = 0);
 end;
 
-function LoginItemLaunchesThisOriel(Name: String): Boolean;
+function LoginItemLaunchesThisArdia(Name: String): Boolean;
 var
   Command: String;
 begin
-  Result := RegQueryStringValue(HKCU, LoginItemsKey, Name, Command) and LaunchesThisOriel(Command);
+  Result := RegQueryStringValue(HKCU, LoginItemsKey, Name, Command) and LaunchesThisArdia(Command);
 end;
 
 function WriteLoginItem(Name: String): Boolean;
 var
   Command, Wanted: String;
 begin
-  Wanted := '"' + ExpandConstant('{app}\Oriel.exe') + '"';
+  Wanted := '"' + ExpandConstant('{app}\Ardia.exe') + '"';
   Result := RegQueryStringValue(HKCU, LoginItemsKey, Name, Command) and (Command = Wanted);
   if Result then Exit;
   Result := RegWriteStringValue(HKCU, LoginItemsKey, Name, Wanted);
@@ -256,14 +256,14 @@ var
   DestExisted: Boolean;
 begin
   DestExisted := RegValueExists(HKCU, LoginItemsKey, '{#LoginItemName}');
-  if LoginItemLaunchesThisOriel('{#RetiredLoginItemName}') then
+  if LoginItemLaunchesThisArdia('{#RetiredLoginItemName}') then
   begin
-    if DestExisted and not LoginItemLaunchesThisOriel('{#LoginItemName}') then
+    if DestExisted and not LoginItemLaunchesThisArdia('{#LoginItemName}') then
       WriteLoginItem('{#RetiredLoginItemName}')
     else
       MoveLoginItem(DestExisted);
   end
-  else if LoginItemLaunchesThisOriel('{#LoginItemName}') then
+  else if LoginItemLaunchesThisArdia('{#LoginItemName}') then
     WriteLoginItem('{#LoginItemName}');
 end;
 
@@ -632,9 +632,9 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
-    if LoginItemLaunchesThisOriel('{#LoginItemName}') then
+    if LoginItemLaunchesThisArdia('{#LoginItemName}') then
       ForgetLoginItem('{#LoginItemName}');
-    if LoginItemLaunchesThisOriel('{#RetiredLoginItemName}') then
+    if LoginItemLaunchesThisArdia('{#RetiredLoginItemName}') then
       ForgetLoginItem('{#RetiredLoginItemName}');
     RegDeleteValue(HKCU, PendingOwnKey, PendingOwnValue);
     RegDeleteKeyIfEmpty(HKCU, PendingOwnKey);

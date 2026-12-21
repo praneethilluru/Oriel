@@ -35,7 +35,7 @@ fi
 
 ARDIA_RELEASE_VERSION="$VERSION" cargo build --locked --release -p ardia-app-host --target "$TARGET"
 
-cp -f "$ROOT/target/$TARGET/release/libardia_app_host.so" "$STAGE/opt/oriel/liboriel_app.so"
+cp -f "$ROOT/target/$TARGET/release/libardia_app_host.so" "$STAGE/opt/oriel/libardia_app.so"
 cp -rf "$ROOT/assets/branding/generated/linux/hicolor/." "$STAGE/usr/share/icons/hicolor/"
 cp -f "$ROOT/assets/branding/generated/linux/dev.praneethreddy.oriel.desktop" "$STAGE/usr/share/applications/dev.praneethreddy.oriel.desktop"
 

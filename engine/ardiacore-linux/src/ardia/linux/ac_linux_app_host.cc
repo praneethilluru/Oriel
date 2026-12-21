@@ -391,7 +391,7 @@ TaskRunnerHolder& UiTaskRunnerHolder() {
 
 class AppReply {
  public:
-  AppReply(OrielEngineReply callback,
+  AppReply(ArdiaEngineReply callback,
            void* context,
            std::shared_ptr<bool> inline_flag)
       : callback_(callback),
@@ -419,7 +419,7 @@ class AppReply {
     if (!callback_) {
       return;
     }
-    OrielEngineReply callback = std::exchange(callback_, nullptr);
+    ArdiaEngineReply callback = std::exchange(callback_, nullptr);
     void* context = std::exchange(context_, nullptr);
     if (!TheLifecycle().OnUiThread()) {
       inline_flag_.reset();
@@ -432,7 +432,7 @@ class AppReply {
         runner->PostTask(
             FROM_HERE,
             base::BindOnce(
-                [](OrielEngineReply cb, uintptr_t ctx, std::string payload) {
+                [](ArdiaEngineReply cb, uintptr_t ctx, std::string payload) {
                   if (TheLifecycle().CanDeliverReply(false)) {
                     CallIntoApp(cb, reinterpret_cast<void*>(ctx), payload.c_str());
                   }
@@ -454,7 +454,7 @@ class AppReply {
     if (!callback_) {
       return;
     }
-    OrielEngineReply callback = std::exchange(callback_, nullptr);
+    ArdiaEngineReply callback = std::exchange(callback_, nullptr);
     void* context = std::exchange(context_, nullptr);
     if (!TheLifecycle().OnUiThread()) {
       inline_flag_.reset();
@@ -467,7 +467,7 @@ class AppReply {
         runner->PostTask(
             FROM_HERE,
             base::BindOnce(
-                [](OrielEngineReply cb, uintptr_t ctx, ardia::Secret secret) {
+                [](ArdiaEngineReply cb, uintptr_t ctx, ardia::Secret secret) {
                   if (TheLifecycle().CanDeliverReply(false)) {
                     CallIntoApp(cb, reinterpret_cast<void*>(ctx), secret.value().c_str());
                   }
@@ -504,7 +504,7 @@ class AppReply {
     }
   }
 
-  OrielEngineReply callback_ = nullptr;
+  ArdiaEngineReply callback_ = nullptr;
   void* context_ = nullptr;
   std::shared_ptr<bool> inline_flag_;
 };
@@ -604,17 +604,17 @@ class LinuxAppHost : public BrowserCollectionObserver,
       return true;
     }
 
-    auto start_fn = reinterpret_cast<OrielAppStartFunction>(
-        dlsym(library_handle_, ORIEL_APP_START_SYMBOL));
-    auto abi_version_fn = reinterpret_cast<OrielAppAbiVersionFunction>(
-        dlsym(library_handle_, ORIEL_APP_ABI_VERSION_SYMBOL));
-    stop_fn_ = reinterpret_cast<OrielAppStopFunction>(
-        dlsym(library_handle_, ORIEL_APP_STOP_SYMBOL));
-    failure_text_fn_ = reinterpret_cast<OrielAppStartFailureTextFunction>(
-        dlsym(library_handle_, ORIEL_APP_START_FAILURE_TEXT_SYMBOL));
+    auto start_fn = reinterpret_cast<ArdiaAppStartFunction>(
+        dlsym(library_handle_, ARDIA_APP_START_SYMBOL));
+    auto abi_version_fn = reinterpret_cast<ArdiaAppAbiVersionFunction>(
+        dlsym(library_handle_, ARDIA_APP_ABI_VERSION_SYMBOL));
+    stop_fn_ = reinterpret_cast<ArdiaAppStopFunction>(
+        dlsym(library_handle_, ARDIA_APP_STOP_SYMBOL));
+    failure_text_fn_ = reinterpret_cast<ArdiaAppStartFailureTextFunction>(
+        dlsym(library_handle_, ARDIA_APP_START_FAILURE_TEXT_SYMBOL));
 
     if (!start_fn) {
-      FailStart("Ardia's app library does not export " ORIEL_APP_START_SYMBOL);
+      FailStart("Ardia's app library does not export " ARDIA_APP_START_SYMBOL);
       return true;
     }
 
@@ -646,7 +646,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
     }
 
     const int32_t status = CallIntoApp(start_fn, selection.table);
-    if (status != ORIEL_APP_START_OK) {
+    if (status != ARDIA_APP_START_OK) {
       InstallWaylandHooks(WaylandHooks());
       TheLifecycle().FinishStart(false);
       fd_watches_.StopAll();
@@ -749,7 +749,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
     browser_observation_.Reset();
   }
 
-  void SetEventSink(OrielEngineEventSink sink, void* context) {
+  void SetEventSink(ArdiaEngineEventSink sink, void* context) {
     if (!TheLifecycle().OnUiThread()) {
       return;
     }
@@ -762,7 +762,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
     }
   }
 
-  void SetQuestionHandler(OrielEngineAsk ask, void* context) {
+  void SetQuestionHandler(ArdiaEngineAsk ask, void* context) {
     if (!TheLifecycle().OnUiThread()) {
       return;
     }
@@ -853,7 +853,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
     CallIntoApp(display_dispatch_, display_dispatch_context_);
   }
 
-  void SetDisplayDispatch(OrielEngineTask dispatch, void* context) {
+  void SetDisplayDispatch(ArdiaEngineTask dispatch, void* context) {
     if (!TheLifecycle().OnUiThread()) {
       return;
     }
@@ -861,7 +861,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
     display_dispatch_context_ = context;
   }
 
-  const OrielEngineDisplay* Display() {
+  const ArdiaEngineDisplay* Display() {
     if (!TheLifecycle().OnUiThread()) {
       return nullptr;
     }
@@ -869,10 +869,10 @@ class LinuxAppHost : public BrowserCollectionObserver,
   }
 
   int32_t PostTask(uint64_t delay_microseconds,
-                   OrielEngineTask task,
+                   ArdiaEngineTask task,
                    void* context) {
     if (!task) {
-      return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+      return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
     }
     constexpr uint64_t kMaxDelayMicros =
         static_cast<uint64_t>(std::numeric_limits<int64_t>::max() / 2);
@@ -889,7 +889,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
         return false;
       }
       base::OnceClosure closure = base::BindOnce(
-          [](OrielEngineTask fn, uintptr_t ctx) {
+          [](ArdiaEngineTask fn, uintptr_t ctx) {
             if (TheLifecycle().CanDeliverCallback()) {
               CallIntoApp(fn, reinterpret_cast<void*>(ctx));
             }
@@ -904,7 +904,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
 
   uint64_t WatchFd(int32_t fd,
                    uint32_t interest,
-                   OrielEngineFdReady on_ready,
+                   ArdiaEngineFdReady on_ready,
                    void* context) {
     if (!TheLifecycle().OnUiThread() || !TheLifecycle().CanDeliverCallback()) {
       return 0;
@@ -919,34 +919,34 @@ class LinuxAppHost : public BrowserCollectionObserver,
     fd_watches_.Unwatch(watch);
   }
 
-  int32_t AttachWindow(const OrielEngineWindowSurface* surface) {
+  int32_t AttachWindow(const ArdiaEngineWindowSurface* surface) {
     if (!TheLifecycle().OnUiThread()) {
-      return ORIEL_ENGINE_ERROR_WRONG_THREAD;
+      return ARDIA_ENGINE_ERROR_WRONG_THREAD;
     }
     if (!TheLifecycle().CanDeliverCallback()) {
-      return ORIEL_ENGINE_ERROR_STOPPING;
+      return ARDIA_ENGINE_ERROR_STOPPING;
     }
-    const OrielEngineDisplay* active_display = display_info_.Get();
+    const ArdiaEngineDisplay* active_display = display_info_.Get();
     const int32_t status = ValidateWindowSurface(
-        surface, active_display ? active_display->kind : ORIEL_ENGINE_SURFACE_NONE,
+        surface, active_display ? active_display->kind : ARDIA_ENGINE_SURFACE_NONE,
         active_display ? active_display->nativeDisplay : nullptr);
-    if (status != ORIEL_ENGINE_OK) {
+    if (status != ARDIA_ENGINE_OK) {
       return status;
     }
-    if (surface->kind == ORIEL_ENGINE_SURFACE_X11 &&
+    if (surface->kind == ARDIA_ENGINE_SURFACE_X11 &&
         !X11WindowExists(surface->windowHandle)) {
-      return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+      return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
     }
-    if (surface->kind == ORIEL_ENGINE_SURFACE_WAYLAND) {
+    if (surface->kind == ARDIA_ENGINE_SURFACE_WAYLAND) {
       const std::optional<linux_app::WaylandHostWindow> host =
           WaylandHostFromSurface(surface);
       if (!host) {
-        return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+        return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
       }
       RememberWaylandHost(surface->windowHandle, *host);
     }
     attached_windows_.Attach(surface->windowHandle);
-    return ORIEL_ENGINE_OK;
+    return ARDIA_ENGINE_OK;
   }
 
   void DetachWindow(uint64_t window_handle) {
@@ -1019,7 +1019,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
   void HostCall(const char* verb_raw,
                 const char* args_raw,
                 uint64_t window_handle,
-                OrielEngineReply reply_cb,
+                ArdiaEngineReply reply_cb,
                 void* context) {
     if (!TheLifecycle().OnUiThread()) {
       if (reply_cb) {
@@ -1032,7 +1032,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
           runner->PostTask(
               FROM_HERE,
               base::BindOnce(
-                  [](OrielEngineReply cb, uintptr_t ctx) {
+                  [](ArdiaEngineReply cb, uintptr_t ctx) {
                     if (TheLifecycle().CanDeliverReply(false)) {
                       CallIntoApp(cb, reinterpret_cast<void*>(ctx),
                          "{\"error\":\"wrong thread\"}");
@@ -1063,7 +1063,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
   void EngineCall(const char* name_raw,
                   const char* profile_raw,
                   const char* args_raw,
-                  OrielEngineReply reply_cb,
+                  ArdiaEngineReply reply_cb,
                   void* context) {
     if (!TheLifecycle().OnUiThread()) {
       if (reply_cb) {
@@ -1076,7 +1076,7 @@ class LinuxAppHost : public BrowserCollectionObserver,
           runner->PostTask(
               FROM_HERE,
               base::BindOnce(
-                  [](OrielEngineReply cb, uintptr_t ctx) {
+                  [](ArdiaEngineReply cb, uintptr_t ctx) {
                     if (TheLifecycle().CanDeliverReply(false)) {
                       CallIntoApp(cb, reinterpret_cast<void*>(ctx),
                          "{\"error\":\"wrong thread\"}");
@@ -1399,10 +1399,10 @@ class LinuxAppHost : public BrowserCollectionObserver,
     TheHost().Emit("engine", std::move(event));
   }
 
-  static const OrielEngineApi& V1Table() {
-    static const OrielEngineApi kV1 = {
+  static const ArdiaEngineApi& V1Table() {
+    static const ArdiaEngineApi kV1 = {
         1u,
-        ORIEL_ENGINE_API_V1_SIZE,
+        ARDIA_ENGINE_API_V1_SIZE,
         &ApiSetEventSink,
         &ApiHostCall,
         &ApiEngineCall,
@@ -1419,10 +1419,10 @@ class LinuxAppHost : public BrowserCollectionObserver,
     return kV1;
   }
 
-  static const OrielEngineApi& V2Table() {
-    static const OrielEngineApi kV2 = {
-        ORIEL_ENGINE_API_VERSION,
-        static_cast<uint32_t>(sizeof(OrielEngineApi)),
+  static const ArdiaEngineApi& V2Table() {
+    static const ArdiaEngineApi kV2 = {
+        ARDIA_ENGINE_API_VERSION,
+        static_cast<uint32_t>(sizeof(ArdiaEngineApi)),
         &ApiSetEventSink,
         &ApiHostCall,
         &ApiEngineCall,
@@ -1439,54 +1439,54 @@ class LinuxAppHost : public BrowserCollectionObserver,
     return kV2;
   }
 
-  static void ORIEL_CALL ApiSetEventSink(OrielEngineEventSink sink, void* ctx) {
+  static void ARDIA_CALL ApiSetEventSink(ArdiaEngineEventSink sink, void* ctx) {
     TheHost().SetEventSink(sink, ctx);
   }
-  static void ORIEL_CALL ApiHostCall(const char* verb,
+  static void ARDIA_CALL ApiHostCall(const char* verb,
                                      const char* args,
                                      uint64_t window,
-                                     OrielEngineReply reply,
+                                     ArdiaEngineReply reply,
                                      void* ctx) {
     TheHost().HostCall(verb, args, window, reply, ctx);
   }
-  static void ORIEL_CALL ApiEngineCall(const char* name,
+  static void ARDIA_CALL ApiEngineCall(const char* name,
                                        const char* profile,
                                        const char* args,
-                                       OrielEngineReply reply,
+                                       ArdiaEngineReply reply,
                                        void* ctx) {
     TheHost().EngineCall(name, profile, args, reply, ctx);
   }
-  static const char* ORIEL_CALL ApiTestGateRefusal() {
+  static const char* ARDIA_CALL ApiTestGateRefusal() {
     return TheHost().TestGateRefusal();
   }
-  static int32_t ORIEL_CALL ApiPostTask(uint64_t delay_micros,
-                                        OrielEngineTask task,
+  static int32_t ARDIA_CALL ApiPostTask(uint64_t delay_micros,
+                                        ArdiaEngineTask task,
                                         void* ctx) {
     return TheHost().PostTask(delay_micros, task, ctx);
   }
-  static uint64_t ORIEL_CALL ApiWatchFd(int32_t fd,
+  static uint64_t ARDIA_CALL ApiWatchFd(int32_t fd,
                                         uint32_t interest,
-                                        OrielEngineFdReady on_ready,
+                                        ArdiaEngineFdReady on_ready,
                                         void* ctx) {
     return TheHost().WatchFd(fd, interest, on_ready, ctx);
   }
-  static void ORIEL_CALL ApiUnwatchFd(uint64_t watch) {
+  static void ARDIA_CALL ApiUnwatchFd(uint64_t watch) {
     TheHost().UnwatchFd(watch);
   }
-  static const OrielEngineDisplay* ORIEL_CALL ApiDisplay() {
+  static const ArdiaEngineDisplay* ARDIA_CALL ApiDisplay() {
     return TheHost().Display();
   }
-  static int32_t ORIEL_CALL ApiAttachWindow(
-      const OrielEngineWindowSurface* surface) {
+  static int32_t ARDIA_CALL ApiAttachWindow(
+      const ArdiaEngineWindowSurface* surface) {
     return TheHost().AttachWindow(surface);
   }
-  static void ORIEL_CALL ApiDetachWindow(uint64_t window) {
+  static void ARDIA_CALL ApiDetachWindow(uint64_t window) {
     TheHost().DetachWindow(window);
   }
-  static void ORIEL_CALL ApiSetQuestionHandler(OrielEngineAsk ask, void* ctx) {
+  static void ARDIA_CALL ApiSetQuestionHandler(ArdiaEngineAsk ask, void* ctx) {
     TheHost().SetQuestionHandler(ask, ctx);
   }
-  static void ORIEL_CALL ApiSetDisplayDispatch(OrielEngineTask dispatch,
+  static void ARDIA_CALL ApiSetDisplayDispatch(ArdiaEngineTask dispatch,
                                                void* ctx) {
     TheHost().SetDisplayDispatch(dispatch, ctx);
   }
@@ -3428,13 +3428,13 @@ class LinuxAppHost : public BrowserCollectionObserver,
   }
 
   void* library_handle_ = nullptr;
-  OrielAppStopFunction stop_fn_ = nullptr;
-  OrielAppStartFailureTextFunction failure_text_fn_ = nullptr;
-  OrielEngineEventSink event_sink_ = nullptr;
+  ArdiaAppStopFunction stop_fn_ = nullptr;
+  ArdiaAppStartFailureTextFunction failure_text_fn_ = nullptr;
+  ArdiaEngineEventSink event_sink_ = nullptr;
   void* event_sink_context_ = nullptr;
-  OrielEngineAsk question_handler_ = nullptr;
+  ArdiaEngineAsk question_handler_ = nullptr;
   void* question_handler_context_ = nullptr;
-  OrielEngineTask display_dispatch_ = nullptr;
+  ArdiaEngineTask display_dispatch_ = nullptr;
   void* display_dispatch_context_ = nullptr;
   bool ask_before_terminating_ = false;
   bool quit_committed_ = false;

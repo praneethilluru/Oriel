@@ -11,13 +11,13 @@
 namespace ardiacore::linux_app {
 
 TableSelection SelectEngineApiTable(uint32_t app_abi_version,
-                                    const OrielEngineApi* v1_table,
-                                    const OrielEngineApi* v2_table) {
-  if (app_abi_version < ORIEL_ENGINE_API_MIN_VERSION) {
+                                    const ArdiaEngineApi* v1_table,
+                                    const ArdiaEngineApi* v2_table) {
+  if (app_abi_version < ARDIA_ENGINE_API_MIN_VERSION) {
     return {nullptr, "Ardia's app library ABI version " +
                          std::to_string(app_abi_version) +
                          " is older than the engine's minimum version " +
-                         std::to_string(ORIEL_ENGINE_API_MIN_VERSION)};
+                         std::to_string(ARDIA_ENGINE_API_MIN_VERSION)};
   }
   if (app_abi_version == 1) {
     if (!v1_table) {
@@ -102,9 +102,9 @@ void AppLifecycle::LeaveInlineCall() {
 int32_t AppLifecycle::TryAdmitTask(const std::function<bool()>& enqueue) {
   std::lock_guard<std::mutex> lock(mutex_);
   if (phase_ != AppPhase::kStarting && phase_ != AppPhase::kRunning) {
-    return ORIEL_ENGINE_ERROR_STOPPING;
+    return ARDIA_ENGINE_ERROR_STOPPING;
   }
-  return enqueue && enqueue() ? ORIEL_ENGINE_OK : ORIEL_ENGINE_ERROR_STOPPING;
+  return enqueue && enqueue() ? ARDIA_ENGINE_OK : ARDIA_ENGINE_ERROR_STOPPING;
 }
 
 AppLifecycle::ScopedInlineCall::ScopedInlineCall(AppLifecycle& lifecycle)
@@ -116,9 +116,9 @@ AppLifecycle::ScopedInlineCall::~ScopedInlineCall() {
   lifecycle_.LeaveInlineCall();
 }
 
-bool ValidFdWatchArgs(int32_t fd, uint32_t interest, OrielEngineFdReady ready) {
+bool ValidFdWatchArgs(int32_t fd, uint32_t interest, ArdiaEngineFdReady ready) {
   constexpr uint32_t kKnownMask =
-      ORIEL_ENGINE_FD_READABLE | ORIEL_ENGINE_FD_WRITABLE;
+      ARDIA_ENGINE_FD_READABLE | ARDIA_ENGINE_FD_WRITABLE;
   return fd >= 0 && ready != nullptr && interest != 0 &&
          (interest & ~kKnownMask) == 0;
 }
@@ -128,40 +128,40 @@ uint32_t ReadyBitsFromPollEvents(uint32_t interest,
                                  bool writable,
                                  bool hup_or_error) {
   uint32_t ready = 0;
-  if (hup_or_error || ((interest & ORIEL_ENGINE_FD_READABLE) && readable)) {
-    ready |= ORIEL_ENGINE_FD_READABLE;
+  if (hup_or_error || ((interest & ARDIA_ENGINE_FD_READABLE) && readable)) {
+    ready |= ARDIA_ENGINE_FD_READABLE;
   }
-  if ((interest & ORIEL_ENGINE_FD_WRITABLE) && (writable || hup_or_error)) {
-    ready |= ORIEL_ENGINE_FD_WRITABLE;
+  if ((interest & ARDIA_ENGINE_FD_WRITABLE) && (writable || hup_or_error)) {
+    ready |= ARDIA_ENGINE_FD_WRITABLE;
   }
   return ready;
 }
 
-int32_t ValidateWindowSurface(const OrielEngineWindowSurface* surface,
+int32_t ValidateWindowSurface(const ArdiaEngineWindowSurface* surface,
                               uint32_t active_display_kind,
                               const void* expected_native_display) {
   if (!surface) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
   constexpr uint32_t kMinSurfaceSize =
-      static_cast<uint32_t>(offsetof(OrielEngineWindowSurface, nativeDisplay));
+      static_cast<uint32_t>(offsetof(ArdiaEngineWindowSurface, nativeDisplay));
   if (surface->size < kMinSurfaceSize || surface->windowHandle == 0) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
-  if (surface->kind == ORIEL_ENGINE_SURFACE_NONE) {
-    return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+  if (surface->kind == ARDIA_ENGINE_SURFACE_NONE) {
+    return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
   }
-  if (surface->kind == ORIEL_ENGINE_SURFACE_X11) {
-    if (active_display_kind != ORIEL_ENGINE_SURFACE_X11) {
-      return ORIEL_ENGINE_ERROR_UNSUPPORTED;
+  if (surface->kind == ARDIA_ENGINE_SURFACE_X11) {
+    if (active_display_kind != ARDIA_ENGINE_SURFACE_X11) {
+      return ARDIA_ENGINE_ERROR_UNSUPPORTED;
     }
     if (surface->windowHandle > 0xFFFFFFFFu) {
-      return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+      return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
     }
-    return ORIEL_ENGINE_OK;
+    return ARDIA_ENGINE_OK;
   }
-  if (surface->kind == ORIEL_ENGINE_SURFACE_WAYLAND) {
-    if (surface->size < sizeof(OrielEngineWindowSurface) ||
+  if (surface->kind == ARDIA_ENGINE_SURFACE_WAYLAND) {
+    if (surface->size < sizeof(ArdiaEngineWindowSurface) ||
         IsHiddenParent(surface->windowHandle) ||
         !surface->nativeSurface || !surface->nativeShellSurface ||
         surface->windowHandle !=
@@ -169,15 +169,15 @@ int32_t ValidateWindowSurface(const OrielEngineWindowSurface* surface,
                 reinterpret_cast<uintptr_t>(surface->nativeSurface)) ||
         (expected_native_display &&
          surface->nativeDisplay != expected_native_display)) {
-      return ORIEL_ENGINE_ERROR_BAD_ARGUMENT;
+      return ARDIA_ENGINE_ERROR_BAD_ARGUMENT;
     }
-    if (active_display_kind != ORIEL_ENGINE_SURFACE_WAYLAND ||
+    if (active_display_kind != ARDIA_ENGINE_SURFACE_WAYLAND ||
         !expected_native_display) {
-      return ORIEL_ENGINE_ERROR_UNSUPPORTED;
+      return ARDIA_ENGINE_ERROR_UNSUPPORTED;
     }
-    return ORIEL_ENGINE_OK;
+    return ARDIA_ENGINE_OK;
   }
-  return ORIEL_ENGINE_ERROR_UNSUPPORTED;
+  return ARDIA_ENGINE_ERROR_UNSUPPORTED;
 }
 
 bool AttachedWindows::Attach(uint64_t handle) {
@@ -271,7 +271,7 @@ QuestionExchange::ActiveRegistry& QuestionExchange::Registry() {
   return registry;
 }
 
-void ORIEL_CALL QuestionExchange::OnAnswer(void* context, const char* json) {
+void ARDIA_CALL QuestionExchange::OnAnswer(void* context, const char* json) {
   const uintptr_t token = reinterpret_cast<uintptr_t>(context);
   if (token == 0 || !json) {
     return;
@@ -287,7 +287,7 @@ void ORIEL_CALL QuestionExchange::OnAnswer(void* context, const char* json) {
 }
 
 std::optional<std::string> QuestionExchange::Ask(
-    OrielEngineAsk handler,
+    ArdiaEngineAsk handler,
     void* context,
     std::string_view question_json) {
   if (!handler) {

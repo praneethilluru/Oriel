@@ -4,15 +4,15 @@
 #include <utility>
 
 #if defined(__clang__)
-#define ORIEL_CALL_INTO_APP_SKIPS_CFI [[gnu::noinline, clang::no_sanitize("cfi-icall")]]
+#define ARDIA_CALL_INTO_APP_SKIPS_CFI [[gnu::noinline, clang::no_sanitize("cfi-icall")]]
 #else
-#define ORIEL_CALL_INTO_APP_SKIPS_CFI [[gnu::noinline]]
+#define ARDIA_CALL_INTO_APP_SKIPS_CFI [[gnu::noinline]]
 #endif
 
 namespace ardiacore {
 
 template <typename Function, typename... Args>
-ORIEL_CALL_INTO_APP_SKIPS_CFI decltype(auto) CallIntoApp(Function function,
+ARDIA_CALL_INTO_APP_SKIPS_CFI decltype(auto) CallIntoApp(Function function,
                                                          Args&&... args) {
   return function(std::forward<Args>(args)...);
 }
