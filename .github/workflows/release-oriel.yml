@@ -7,12 +7,17 @@ on:
         description: Oriel release version (e.g. 0.3.0)
         type: string
         default: "0.3.0"
+      from_run_id:
+        description: Optional completed run ID to publish directly to GitHub Releases without rebuilding (e.g. 50736327435)
+        type: string
+        default: ""
   push:
     tags:
       - "oriel-v*"
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 env:
   ORIEL_VERSION: ${{ inputs.version || '0.3.0' }}
@@ -21,6 +26,7 @@ env:
 jobs:
   icons:
     name: Generate Oriel Brand Assets
+    if: inputs.from_run_id == ''
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -150,3 +156,55 @@ jobs:
         with:
           name: oriel-macos-${{ matrix.arch }}
           path: dist/macos/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [windows, linux, macos]
+    if: ${{ !cancelled() && (inputs.from_run_id != '' || (needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success')) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download artifacts on GitHub network
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.from_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: downloaded-artifacts
+      - name: Collect release files
+        run: |
+          mkdir -p release-assets
+          find downloaded-artifacts -type f \( \
+            -name '*.dmg' -o \
+            -name '*.deb' -o \
+            -name '*.AppImage' -o \
+            -name '*.tar.gz' -o \
+            -name '*.tar.xz' -o \
+            -name '*.zip' -o \
+            -name '*.exe' \
+          \) -not -path '*/stage-*/*' -exec cp -f {} release-assets/ \;
+          ls -lh release-assets/
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: oriel-v${{ env.ORIEL_VERSION }}
+          name: Oriel ${{ env.ORIEL_VERSION }}
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+          body: |
+            ## Oriel ${{ env.ORIEL_VERSION }}
+
+            Fast, designer-grade, open-source Chromium browser with native Rust/GPUI UI and built-in **uBlock Origin 1.77.4**.
+            Authored and maintained by **Praneeth Reddy** · Licensed under **GPL-3.0**.
+
+            ### Highlights
+            - Industrial optical-aperture **Oriel** brand identity & icon system
+            - Curated OKLab presets (*Obsidian Glass*, *Alabaster Light*, *Nordic Mist*, *Midnight Slate*, *Warm Paper*)
+            - On-demand **Sidebar Performance Pill** & zero-network minimalist New Tab Page
+            - **Command Bar power utilities** (unit conversions, Base64/URL codec, OKLab color preview, UUID v4, `@tabs`/`@history`/`@spaces`/`@commands`)
+            - **Instant Link X-Ray**, **Tab Time-Capsule**, **Bloat Budget Guard** (`A+`–`F`), **Clipboard Magic Paste**, **Domain Rules**, **Workspace Snapshots**, **Focus Mode** (`Alt+Shift+F` / `⌥⇧F`), **Quick Scratchpad Drawer**, and **Cross-Platform Encrypted Sync**
+
+            ### Platform Notes
+            - **Windows x64:** Portable package (add standalone Chromium engine installer as needed).
+            - **Windows x86 (32-bit):** Not supported — the pinned Chromium `159` engine provides `x64` and `arm64` builds only.
+            - **Linux (`x86_64` / `arm64`) & macOS (`arm64` / `x64`):** Packaged with uBlock Origin `1.77.4-5` bundled.
+          files: release-assets/*
