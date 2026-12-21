@@ -15,7 +15,7 @@ BEGIN
       VALUE "FileDescription", "Oriel Browser"
       VALUE "FileVersion", "0.3.0"
       VALUE "InternalName", "oriel"
-      VALUE "LegalCopyright", "Copyright 2026 Praneeth Reddy. Based on Ardia (GPL-3.0)."
+      VALUE "LegalCopyright", "Copyright 2026 Praneeth Reddy (GPL-3.0). See NOTICE for attributions."
       VALUE "OriginalFilename", "ArdiaApp.dll"
       VALUE "ProductName", "Oriel"
       VALUE "ProductVersion", "0.3.0"
