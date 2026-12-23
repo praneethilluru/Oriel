@@ -358,7 +358,7 @@ fn bookmark_lists(bookmarks: &MenuBookmarks) -> Vec<MenuItem> {
 
 pub fn dia_menu_bar(context: &MenuContext) -> MenuBar {
     let app = if context.app_name.is_empty() {
-        "Ardia"
+        "Oriel"
     } else {
         context.app_name.as_str()
     };
@@ -400,11 +400,11 @@ pub fn dia_menu_bar(context: &MenuContext) -> MenuBar {
             command("New Incognito Window", "newIncognitoWindow")
                 .key("n", SHIFT | CMD)
                 .item(),
-            command("New Little Ardia Window", "newLittleArdia")
+            command("New Quick Oriel Window", "newLittleArdia")
                 .key("n", OPT | CMD)
                 .item(),
             hidden_submenu(
-                "New Little Ardia Window in Profile",
+                "New Quick Oriel Window in Profile",
                 profiles::entries(&context.profiles, "newLittleArdia"),
                 !many_profiles,
             ),

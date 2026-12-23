@@ -54,13 +54,13 @@ pub fn dock_menu(context: &MenuContext) -> Menu {
         None,
     ));
     items.push(command(
-        "New Little Ardia Window".into(),
+        "New Quick Oriel Window".into(),
         "newLittleArdia",
         None,
     ));
     if profiles.len() > 1 {
         items.push(submenu(
-            "New Little Ardia Window in Profile",
+            "New Quick Oriel Window in Profile",
             profiles
                 .iter()
                 .map(|p| MenuItem::Command(p.command("newLittleArdia")))

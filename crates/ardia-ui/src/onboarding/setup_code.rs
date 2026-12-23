@@ -11,7 +11,7 @@ const CHECK_SPACE: u32 = 36 * 36;
 
 pub const ERROR_EMPTY: &str = "Paste a setup code first.";
 pub const ERROR_SHAPE: &str = "That doesn't look like a setup code. It starts with ardia1-";
-pub const ERROR_NEWER: &str = "That code is from a newer Ardia. Update Oriel, then paste it again.";
+pub const ERROR_NEWER: &str = "That code is from a newer Oriel. Update Oriel, then paste it again.";
 pub const ERROR_DAMAGED: &str =
     "That code looks cut off or mistyped. Copy it again from oriel.browser.";
 pub const ERROR_NOTHING: &str = "That code has nothing this version of Oriel can apply.";

@@ -704,7 +704,7 @@ pub fn rule_sheet(
         .into_any_element()
 }
 
-pub const PASSKEYS_NOT_CONFIGURED: &str = "Passkeys aren't set up on this Mac. Set up iCloud Keychain or another passkey app in System Settings, then reopen Ardia.";
+pub const PASSKEYS_NOT_CONFIGURED: &str = "Passkeys aren't set up on this Mac. Set up iCloud Keychain or another passkey app in System Settings, then reopen Oriel.";
 pub const PASSKEYS_NOT_DETERMINED: &str = "Allow Oriel to use the passkeys saved on this Mac, from the Passwords app and other passkey apps, in WebKit and Chromium pages.";
 pub const PASSKEYS_DENIED: &str = "Off. Turn Oriel on in System Settings › Privacy & Security › Passkeys Access for Web Browsers.";
 pub const PASSKEYS_ALLOW: &str = "Allow Passkeys…";

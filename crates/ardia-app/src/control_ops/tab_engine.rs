@@ -18,7 +18,7 @@ use crate::ipc::ControlError;
 
 pub const DEFAULT_DIAGNOSTICS_LIMIT: u64 = 200;
 pub const MAX_DIAGNOSTICS_LIMIT: u64 = 500;
-const MISSING: &str = "This Oriel's engine can't do that yet; update Ardia.";
+const MISSING: &str = "This Oriel's engine can't do that yet; update Oriel.";
 const NOT_PAINTED: &str =
     "The tab's page didn't draw a frame within 1 s, so it can't take input yet; try again.";
 pub const INPUT_ACTIONS: [&str; 8] = [

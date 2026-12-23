@@ -14,7 +14,7 @@ impl ForkRefusal {
         match self {
             Self::Private => "it's private, and a private tab is never copied",
             Self::Peek => "it's a Peek, which closes on its own",
-            Self::NotABrowsingWindow => "it isn't in a normal browser window or Little Ardia",
+            Self::NotABrowsingWindow => "it isn't in a normal browser window or Quick Oriel",
             Self::NoPage => "it has no page to copy",
         }
     }

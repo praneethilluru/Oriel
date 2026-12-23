@@ -8,7 +8,7 @@ use crate::plist::{COCOA_EPOCH_SECONDS, Plist, parse_binary};
 use crate::sqlite::Snapshot;
 use crate::{Credential, HistoryEntry, is_web_url};
 
-pub const FULL_DISK_ACCESS_NEEDED: &str = "Ardia needs Full Disk Access to read Safari's data.";
+pub const FULL_DISK_ACCESS_NEEDED: &str = "Oriel needs Full Disk Access to read Safari's data.";
 pub const NOT_AN_EXPORT: &str =
     "This doesn't look like a Safari export. Choose the .zip file Safari saved.";
 

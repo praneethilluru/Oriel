@@ -1027,7 +1027,7 @@ pub struct ControlApprovals {
     pub doorbell: bool,
 }
 
-pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Oriel asks before it can control Ardia. The ones you allowed for 30 minutes or always are listed here.";
+pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Oriel asks before it can control Oriel. The ones you allowed for 30 minutes or always are listed here.";
 
 pub fn control_approvals_of(value: &Value) -> ControlApprovals {
     ControlApprovals {

@@ -524,7 +524,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "quit",
         area: "app",
         mutates: true,
-        description: "Quit Ardia.",
+        description: "Quit Oriel.",
         params: none,
         result: "{ quitting }",
     },

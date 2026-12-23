@@ -181,7 +181,7 @@ fn unpack_auth_buffer(buf: *const c_void, len: u32) -> Option<UnpackedCredential
 }
 
 fn confirm_with_credui(hwnd: Option<HWND>, reason: &str) -> bool {
-    let caption: Vec<u16> = "Ardia".encode_utf16().chain([0]).collect();
+    let caption: Vec<u16> = "Oriel".encode_utf16().chain([0]).collect();
     let message: Vec<u16> = format!("Confirm it's you to {reason}.")
         .encode_utf16()
         .chain([0])

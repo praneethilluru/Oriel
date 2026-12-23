@@ -592,7 +592,7 @@ pub fn share_picker(c: &Chrome, tab: &TabId) -> Option<AnyElement> {
                 div()
                     .text_size(px(TypeSize::Small.points()))
                     .text_color(p.text_secondary)
-                    .child(crate::i18n::t("To share a window or your entire screen, turn on Oriel in System Settings › Privacy & Security › Screen Recording, then quit and reopen Ardia.")),
+                    .child(crate::i18n::t("To share a window or your entire screen, turn on Oriel in System Settings › Privacy & Security › Screen Recording, then quit and reopen Oriel.")),
             )
             .child(
                 div().flex().child(

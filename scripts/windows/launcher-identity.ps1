@@ -253,14 +253,14 @@ public static class ArdiaLauncherIdentity {
 "@
 
 $wanted = [ordered]@{
-  CompanyName = "Ardia"
-  CompanyShortName = "Ardia"
-  FileDescription = "Ardia"
-  ProductName = "Ardia"
-  ProductShortName = "Ardia"
-  InternalName = "Ardia"
+  CompanyName = "Praneeth Reddy"
+  CompanyShortName = "Oriel"
+  FileDescription = "Oriel"
+  ProductName = "Oriel"
+  ProductShortName = "Oriel"
+  InternalName = "Oriel"
   OriginalFilename = "Ardia.exe"
-  LegalCopyright = "Ardia, built on Chromium. Copyright The Chromium Authors and Ardia's contributors."
+  LegalCopyright = "Oriel by Praneeth Reddy (GPL-3.0). Built on Chromium. See NOTICE for attributions."
 }
 
 function Get-Mismatches($reading, $images) {

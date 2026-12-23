@@ -144,7 +144,7 @@ fn status(c: &AppCoordinator, _: u64, _: &Value) -> Result<Value, ControlError> 
 fn syncing(c: &AppCoordinator, what: &str) -> Result<SyncStatus, ControlError> {
     let s = current(c);
     match state_of(c, &s) {
-        SyncState::Unavailable => Err(refused("Sync isn't available in this build of Ardia.")),
+        SyncState::Unavailable => Err(refused("Sync isn't available in this build of Oriel.")),
         _ if !s.enabled => Err(refused(format!(
             "Sync is off; turn it on in Settings › General before {what}."
         ))),

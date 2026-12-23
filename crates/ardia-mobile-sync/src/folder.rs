@@ -18,7 +18,7 @@ pub enum FolderError {
     Missing,
     #[error("the sync folder didn't answer in time")]
     TimedOut,
-    #[error("that sync file is larger than Ardia reads")]
+    #[error("that sync file is larger than Oriel reads")]
     TooLarge,
     #[error("that item is already in the sync folder")]
     Exists,

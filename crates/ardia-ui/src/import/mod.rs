@@ -45,7 +45,7 @@ pub const CHOOSE_TITLE: &str = "Import from Another Browser";
 pub const CHOOSE_SUBTITLE: &str = "Import once and stay in your flow. Your tabs, passwords, bookmarks and history come with you, and you stay signed in.";
 pub const PROFILES_TITLE: &str = "Unlock your data for import";
 pub const PROFILES_SUBTITLE: &str = "Select the profiles you want to import.";
-pub const PROFILES_NOTE: &str = "Customize which profiles to bring over to Ardia. The first goes into your selected profile; the others become new profiles.";
+pub const PROFILES_NOTE: &str = "Customize which profiles to bring over to Oriel. The first goes into your selected profile; the others become new profiles.";
 
 pub fn no_browsers_note() -> &'static str {
     no_browsers_note_on(crate::platform_copy::PLATFORM)

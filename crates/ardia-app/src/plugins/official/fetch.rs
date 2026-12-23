@@ -37,7 +37,7 @@ impl FetchCode {
                 "The download didn't match the copy this version of Oriel trusts, so it wasn't installed."
             }
             FetchCode::Cancelled => "Canceled.",
-            FetchCode::Unsupported => "Not available in this version of Ardia.",
+            FetchCode::Unsupported => "Not available in this version of Oriel.",
         }
     }
 }

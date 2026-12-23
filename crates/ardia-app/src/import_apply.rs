@@ -198,7 +198,7 @@ pub fn arc_notes(
     let mut notes = Vec::new();
     if let Some(r) = routed.filter(|r| r.skipped > 0) {
         notes.push(format!(
-            "{} from Arc stayed behind: {} have an exact match in Ardia.",
+            "{} from Arc stayed behind: {} have an exact match in Oriel.",
             plural(r.skipped, "Air Traffic Control rule"),
             if r.skipped == 1 {
                 "its space or condition doesn't"

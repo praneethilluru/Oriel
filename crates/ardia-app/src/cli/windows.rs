@@ -15,7 +15,7 @@ pub(crate) fn default_data_dir(home: &Path, env: &dyn Fn(&str) -> Option<String>
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| home.join("AppData/Local"))
-        .join("Oriel")
+        .join("Ardia")
 }
 
 pub fn same_folder(a: &Path, b: &Path) -> bool {

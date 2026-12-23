@@ -225,7 +225,7 @@ pub fn version_note(blocker: &ContentBlockerView) -> String {
         String::new()
     } else {
         format!(
-            "Blocking by uBlock Origin {}, included with Ardia. Its lists update on their own.",
+            "Blocking by uBlock Origin {}, included with Oriel. Its lists update on their own.",
             blocker.version
         )
     }

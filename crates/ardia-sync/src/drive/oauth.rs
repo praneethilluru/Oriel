@@ -300,7 +300,7 @@ impl Grant {
             &self.account,
             self.refresh.as_bytes(),
         ) {
-            return Err("Ardia couldn’t save Google Drive access in Keychain.".into());
+            return Err("Oriel couldn’t save Google Drive access in Keychain.".into());
         }
         *state = State {
             token: Some(self.token),
@@ -455,7 +455,7 @@ fn receive(
         }
         if let Some(result) = callback(&mut stream, port, state) {
             let message = if result.is_ok() {
-                "Return to Ardia to finish Google Drive setup."
+                "Return to Oriel to finish Google Drive setup."
             } else {
                 "Google Drive sign-in was cancelled."
             };

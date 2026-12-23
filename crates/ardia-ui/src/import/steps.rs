@@ -245,7 +245,7 @@ pub fn safari_body(view: &ImportWindowView, access: bool, error: Option<&str>) -
             .debug_selector(|| "import-safari".into())
             .child(title_block(
                 "Import from Safari".into(),
-                Some("Oriel can read Safari directly. Bring your bookmarks, history, Reading List, open tabs and sign-ins into Ardia."),
+                Some("Oriel can read Safari directly. Bring your bookmarks, history, Reading List, open tabs and sign-ins into Oriel."),
                 false,
                 &p,
             ))

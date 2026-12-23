@@ -1338,7 +1338,7 @@ pub fn unavailable_note(
         )
     } else {
         format!(
-            "{} isn't installed, so this profile uses Ardia. Pick another password manager, or install it again.",
+            "{} isn't installed, so this profile uses Oriel. Pick another password manager, or install it again.",
             plugin.title
         )
     })
@@ -1587,11 +1587,11 @@ const PAIRING_TRUST: &str = "The 1Password app unlocks its extension only in bro
 pub fn pairing_steps(in_applications: bool) -> String {
     if in_applications {
         format!(
-            "{PAIRING_TRUST} In the 1Password app, open Settings › Browser › Add Browser and choose Ardia."
+            "{PAIRING_TRUST} In the 1Password app, open Settings › Browser › Add Browser and choose Oriel."
         )
     } else {
         format!(
-            "{PAIRING_TRUST} Move Oriel to your Applications folder and reopen it (1Password only connects to browsers there), then in the 1Password app open Settings › Browser › Add Browser and choose Ardia."
+            "{PAIRING_TRUST} Move Oriel to your Applications folder and reopen it (1Password only connects to browsers there), then in the 1Password app open Settings › Browser › Add Browser and choose Oriel."
         )
     }
 }

@@ -98,7 +98,7 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "menus.runBar", true, Now(run_bar), "{ok, title, command? | action?}",
-        "Run a menu bar item from menus.bar: an Oriel command goes through run and its policy (refused when it needs the person, such as Open File or Print); a window item (Minimize, Zoom, Enter Full Screen, Minimize All, Arrange in Front) goes to the named key window or the app, with no menu validation. In a background Oriel it runs nothing: run refuses every command there, and native items need a visible Ardia. Also refused while any private window is open, for dynamic rows, and for Quit, Hide, Close Window, updates and items that only act through the responder chain",
+        "Run a menu bar item from menus.bar: an Oriel command goes through run and its policy (refused when it needs the person, such as Open File or Print); a window item (Minimize, Zoom, Enter Full Screen, Minimize All, Arrange in Front) goes to the named key window or the app, with no menu validation. In a background Oriel it runs nothing: run refuses every command there, and native items need a visible Oriel. Also refused while any private window is open, for dynamic rows, and for Quit, Hide, Close Window, updates and items that only act through the responder chain",
         obj(
             json!({
                 "path": path_schema(),

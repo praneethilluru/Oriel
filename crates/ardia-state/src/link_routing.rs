@@ -394,7 +394,7 @@ pub fn preview_link(state: &BrowserState, typed: &str, source: &LinkSource) -> O
         },
         None => LinkPreview {
             title: "No rule catches it".into(),
-            detail: format!("Ardia's usual routing. {lands}"),
+            detail: format!("Oriel's usual routing. {lands}"),
         },
     })
 }

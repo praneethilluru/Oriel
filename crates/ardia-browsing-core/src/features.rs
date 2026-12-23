@@ -212,7 +212,7 @@ pub const FEATURES: &[FeatureSpec] = &[
     },
     FeatureSpec {
         id: "sync_spaces",
-        title: "Ardia Sync",
+        title: "Oriel Sync",
         area: FeatureArea::Sync,
         mobile_support: MobileSupport::Adapted,
         required_capabilities: &[Capability::SharedCore, Capability::SystemSync],

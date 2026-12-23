@@ -146,7 +146,7 @@ fn save_shortcut(path: &Path, executable: &Path, app_id: &str) -> windows::core:
 }
 
 fn ensure_shortcut(folder: &Path, executable: &Path) -> windows::core::Result<()> {
-    let primary = folder.join("Ardia.lnk");
+    let primary = folder.join("Oriel.lnk");
     let path = if primary.exists() {
         if shortcut_identity(&primary).is_ok_and(|id| id == APP_ID) {
             return Ok(());
