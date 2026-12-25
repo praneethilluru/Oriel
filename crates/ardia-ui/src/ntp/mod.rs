@@ -447,8 +447,9 @@ fn stock_new_tab_page(
     } else {
         local.y
     };
+    let is_fresh = fresh(tab);
     let dock = (!incognito && !list_shown)
-        .then(|| oriel_home::home_dock(c, &tab.id, local, page.h))
+        .then(|| oriel_home::home_dock(c, &tab.id, local, page.h, is_fresh))
         .flatten();
     div()
         .id("new-tab-page")
@@ -470,7 +471,7 @@ fn stock_new_tab_page(
         })
         .when(show_heading, |this| this.child(incognito_heading(c, local)))
         .when(!incognito && local.y >= 110.0, |this| {
-            this.child(oriel_home::home_header(c, local))
+            this.child(oriel_home::home_header(c, &tab.id, local, is_fresh))
         })
         .when(incognito && mark_room > 0.0, |this| {
             this.child(

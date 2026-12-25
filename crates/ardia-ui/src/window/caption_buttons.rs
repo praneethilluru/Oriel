@@ -815,6 +815,42 @@ pub fn caption_buttons(
         .collect()
 }
 
+pub fn utility_caption_buttons(
+    window_width: f32,
+    first_light: [f32; 2],
+    p: &Palette,
+    platform: Platform,
+    maximized: bool,
+    frame: WindowFrame,
+    close: CloseWith,
+) -> Vec<AnyElement> {
+    if platform != Platform::Windows {
+        return caption_buttons(first_light, p, platform, maximized, frame, close);
+    }
+    let shown = captions(platform, maximized, frame);
+    if shown.is_empty() {
+        return Vec::new();
+    }
+    let m = WINDOWS_METRICS;
+    let total = m.button * shown.len() as f32;
+    let start_x = (window_width - total).max(0.0);
+    let center_y = m.height / 2.0;
+    shown
+        .into_iter()
+        .enumerate()
+        .map(|(index, control)| {
+            let center = [start_x + m.button / 2.0 + index as f32 * m.pitch, center_y];
+            inked_caption_button(
+                control,
+                center,
+                CaptionInk::of_palette(p),
+                m,
+                std::rc::Rc::clone(&close),
+            )
+        })
+        .collect()
+}
+
 fn closes_the_browser_window(c: &Chrome) -> CloseWith {
     let emit = c.emit.clone();
     std::rc::Rc::new(move |window, cx| {

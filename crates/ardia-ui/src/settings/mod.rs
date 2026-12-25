@@ -2757,7 +2757,8 @@ impl SettingsWindowView {
                 this.child(panes::rename_sheet(self))
             })
             .children(containers::sheet(self))
-            .children(crate::window::caption_buttons::caption_buttons(
+            .children(crate::window::caption_buttons::utility_caption_buttons(
+                f32::from(window.viewport_size().width) / crate::scale::current(),
                 ardia_theme::layout::lights::SETTINGS_CENTER,
                 &p,
                 crate::window::caption_buttons::platform(),
