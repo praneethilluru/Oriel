@@ -304,16 +304,12 @@ pub fn placement(platform: Platform, spot: Spot, maximized: bool, frame: WindowF
         Platform::Mac => Placement::default(),
         Platform::Windows => {
             let shown = sides.all();
-            let mut row = vec![Control::Menu];
-            row.extend(shown.iter().copied());
-            if spot.bare() {
-                Placement {
-                    corner: shown,
-                    ..Placement::default()
-                }
+            if frame.full_screen {
+                Placement::default()
             } else {
                 Placement {
-                    spot: row,
+                    corner: shown,
+                    header_menu: spot.sidebar(),
                     ..Placement::default()
                 }
             }
@@ -431,7 +427,7 @@ pub fn caption_row(platform: Platform, spot: Spot, frame: WindowFrame) -> bool {
 }
 
 pub fn wants_corner(platform: Platform, spot: Spot, frame: WindowFrame) -> bool {
-    if platform == Platform::Linux {
+    if platform != Platform::Mac {
         !placement(platform, spot, false, frame).corner.is_empty()
     } else {
         spot.bare()
@@ -463,6 +459,15 @@ pub const CAPTION_METRICS: Metrics = Metrics {
     radius: BUTTON / 2.0,
 };
 
+pub const WINDOWS_METRICS: Metrics = Metrics {
+    button: 44.0,
+    height: 30.0,
+    pitch: 44.0,
+    lead: 0.0,
+    glyph: 11.0,
+    radius: 0.0,
+};
+
 pub const LINUX_METRICS: Metrics = Metrics {
     button: 30.0,
     height: 28.0,
@@ -490,10 +495,10 @@ pub fn metrics_of(platform: Platform, frame: WindowFrame) -> Metrics {
 }
 
 pub fn caption_metrics_of(platform: Platform) -> Metrics {
-    if platform == Platform::Linux {
-        LINUX_METRICS
-    } else {
-        CAPTION_METRICS
+    match platform {
+        Platform::Windows => WINDOWS_METRICS,
+        Platform::Linux => LINUX_METRICS,
+        Platform::Mac => CAPTION_METRICS,
     }
 }
 
@@ -825,9 +830,18 @@ pub const CORNER_INSET: f32 = ardia_theme::tokens::space::M;
 pub const CORNER_GAP: f32 = ardia_theme::tokens::space::XS;
 pub const CORNER_PLATE_PAD: f32 = 3.0;
 
+fn corner_inset_for(platform: Platform) -> f32 {
+    if platform == Platform::Windows {
+        0.0
+    } else {
+        CORNER_INSET
+    }
+}
+
 pub fn corner_first(corner: [f32; 2], count: usize) -> [f32; 2] {
     let m = corner_metrics();
-    let last = corner[0] - CORNER_INSET - m.button / 2.0;
+    let inset = corner_inset_for(platform());
+    let last = corner[0] - inset - m.button / 2.0;
     [last - count.saturating_sub(1) as f32 * m.pitch, corner[1]]
 }
 
@@ -836,7 +850,7 @@ pub fn corner_room(count: usize) -> f32 {
     if count == 0 {
         0.0
     } else {
-        CORNER_INSET + m.button + (count - 1) as f32 * m.pitch + CORNER_GAP
+        corner_inset_for(platform()) + m.button + (count - 1) as f32 * m.pitch + CORNER_GAP
     }
 }
 
@@ -923,7 +937,7 @@ pub fn controls_on_screen(
     frame: WindowFrame,
 ) -> bool {
     let platform = platform();
-    let (count, row_end) = if platform == Platform::Linux {
+    let (count, row_end) = if platform != Platform::Mac {
         let placed = placement(platform, spot, false, frame);
         (placed.spot.len(), placed.row_end.len())
     } else {
@@ -1041,7 +1055,7 @@ pub fn corner_floor() -> f32 {
     } else {
         CAPTION_COUNT
     };
-    CORNER_INSET + m.button + (most - 1) as f32 * m.pitch
+    corner_inset_for(platform()) + m.button + (most - 1) as f32 * m.pitch
 }
 
 pub fn corner_plate(
@@ -1049,7 +1063,7 @@ pub fn corner_plate(
     count: usize,
 ) -> Option<crate::window::layout::Rect> {
     let corner = layout.caption_corner?;
-    if count == 0 || platform() == Platform::Linux {
+    if count == 0 || matches!(platform(), Platform::Linux | Platform::Windows) {
         return None;
     }
     let first = corner_first(corner, count);
@@ -1146,8 +1160,13 @@ pub fn corner_captions(
         c.p,
     );
     let m = corner_metrics();
+    let inset = corner_inset_for(platform);
     let left = first[0] - m.button / 2.0;
-    let top = first[1] - m.height / 2.0;
+    let top = if platform == Platform::Windows {
+        c.layout.card.y
+    } else {
+        first[1] - m.height / 2.0
+    };
     let menu_look = MenuLook {
         icon: if shown.len() == 1 {
             Icon::LineThree
@@ -1161,7 +1180,7 @@ pub fn corner_captions(
         .absolute()
         .left(px(left))
         .top(px(top))
-        .w(px(corner[0] - CORNER_INSET - left))
+        .w(px(corner[0] - inset - left))
         .h(px(m.height))
         .when(fade < 1.0, |group| group.opacity(fade))
         .children(shown.into_iter().enumerate().map(|(index, control)| {

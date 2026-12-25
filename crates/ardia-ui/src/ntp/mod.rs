@@ -1,5 +1,6 @@
 pub mod extras;
 pub mod motion;
+pub mod oriel_home;
 pub mod personalize;
 pub mod power_up;
 
@@ -436,7 +437,8 @@ fn stock_new_tab_page(
 ) -> AnyElement {
     let incognito = c.window.kind == WindowKind::Incognito;
     let hero = panel.filter(|p| p.is_hero() && p.hero_tab.as_ref() == Some(&tab.id));
-    let geometry = hero_geometry(c, page, hero.is_some_and(CommandPanel::list_shown));
+    let list_shown = hero.is_some_and(CommandPanel::list_shown);
+    let geometry = hero_geometry(c, page, list_shown);
     let bar = geometry.bar;
     let local = Rect::new(bar.x - page.x, bar.y - page.y, bar.w, bar.h);
     let show_heading = incognito && local.y >= HEADING_ICON_HEIGHT;
@@ -445,6 +447,9 @@ fn stock_new_tab_page(
     } else {
         local.y
     };
+    let dock = (!incognito && !list_shown)
+        .then(|| oriel_home::home_dock(c, &tab.id, local, page.h))
+        .flatten();
     div()
         .id("new-tab-page")
         .debug_selector(|| "new-tab-page".into())
@@ -453,6 +458,9 @@ fn stock_new_tab_page(
         .top(px(page.y))
         .w(px(page.w))
         .h(px(page.h))
+        .when(!incognito, |this| {
+            this.child(oriel_home::home_backdrop(c.look.dark))
+        })
         .child(crate::onboarding::tour::probe(
             c.window.id.clone(),
             crate::onboarding::tour::Anchor::Page,
@@ -461,7 +469,10 @@ fn stock_new_tab_page(
             this.child(layer)
         })
         .when(show_heading, |this| this.child(incognito_heading(c, local)))
-        .when(mark_room > 0.0, |this| {
+        .when(!incognito && local.y >= 110.0, |this| {
+            this.child(oriel_home::home_header(c, local))
+        })
+        .when(incognito && mark_room > 0.0, |this| {
             this.child(
                 div()
                     .absolute()
@@ -474,6 +485,7 @@ fn stock_new_tab_page(
             )
         })
         .child(crate::omnibox::view::hero_bar(c, local, hero.is_some()))
+        .when_some(dock, |this, el| this.child(el))
         .child(extras::NtpExtrasLayer::new(
             c,
             page,

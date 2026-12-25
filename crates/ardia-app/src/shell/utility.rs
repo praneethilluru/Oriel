@@ -123,6 +123,9 @@ impl Shell {
                 None => ardia_ui::open_import_window(ui, cx),
             },
             UtilityWindowKind::Onboarding => ardia_ui::open_onboarding_picker(ui, activates, cx),
+            UtilityWindowKind::Intro if !Self::SHOW_ONBOARDING_INTRO => {
+                ardia_ui::open_onboarding_picker(ui, activates, cx)
+            }
             UtilityWindowKind::Intro => ardia_ui::open_intro_window(ui, cx),
             UtilityWindowKind::PluginInspector => ardia_ui::open_plugin_inspector_window(cx),
         };
