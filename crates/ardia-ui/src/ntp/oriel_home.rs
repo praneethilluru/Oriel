@@ -3,7 +3,7 @@ use std::sync::Arc;
 use ardia_state::commands::Command;
 use ardia_state::{Action, ProfileId, ProfilePatch, TabId};
 use ardia_theme::oriel_presets::{ORIEL_SURFACE, OrielPreset};
-use chrono::{Local, Timelike};
+use chrono::{Datelike, Local, Timelike, Weekday};
 use gpui::{
     AnyElement, FontWeight, IntoElement, MouseButton, ParentElement, SharedString, Styled, div,
     img, linear_color_stop, linear_gradient, prelude::*, rgb, rgba,
@@ -79,9 +79,32 @@ pub fn greeting_for_hour(hour: u32) -> &'static str {
 
 pub fn clock_and_date_label() -> (String, String) {
     let now = Local::now();
+    let weekday = match now.weekday() {
+        Weekday::Mon => "Mon",
+        Weekday::Tue => "Tue",
+        Weekday::Wed => "Wed",
+        Weekday::Thu => "Thu",
+        Weekday::Fri => "Fri",
+        Weekday::Sat => "Sat",
+        Weekday::Sun => "Sun",
+    };
+    let month = match now.month() {
+        1 => "Jan",
+        2 => "Feb",
+        3 => "Mar",
+        4 => "Apr",
+        5 => "May",
+        6 => "Jun",
+        7 => "Jul",
+        8 => "Aug",
+        9 => "Sep",
+        10 => "Oct",
+        11 => "Nov",
+        _ => "Dec",
+    };
     (
         format!("{:02}:{:02}", now.hour(), now.minute()),
-        now.format("%a, %b %d").to_string(),
+        format!("{weekday}, {month} {:02}", now.day()),
     )
 }
 
@@ -92,7 +115,7 @@ fn sleeping_count(c: &Chrome) -> (usize, u64) {
             sleeping += 1;
         }
     }
-    let saved_mb = (sleeping as u64) * crate::oriel_features::DEFAULT_SLEEPING_TAB_MB;
+    let saved_mb = (sleeping as u64) * crate::oriel_features::perf_pill::DEFAULT_SLEEPING_TAB_MB;
     (sleeping, saved_mb)
 }
 
